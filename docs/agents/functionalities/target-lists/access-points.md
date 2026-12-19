@@ -17,7 +17,7 @@ Holding the A button on a network opens its details:
 - the SSID, which toggles the selection
 - encryption, signal strength, channel, MAC address and manufacturer
 - `SELECT` or `DESELECT`
-- `CLONE`, which adds the SSID to the SSID list 60 times. The SSID list is not documented yet.
+- `CLONE`, which adds the SSID to the [SSID list](../ssid-list.md) 60 times.
 - `REMOVE`
 
 ### Serial command line
