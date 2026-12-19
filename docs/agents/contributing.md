@@ -22,6 +22,7 @@
 - Coverage is as high as reasonably possible in `utils/font_helper/`.
 - Firmware changes compile. The PR says which board they were tried on, or that they were not tried on hardware.
 - Classes and methods have clear, focused responsibilities. Methods are small and do one thing; extract private helpers when one grows. For specs, refactor only excessive duplication.
+- A PR that changes a functionality also updates its file in `docs/agents/functionalities/`, if it has one, and a PR that adds a functionality also adds it to `docs/agents/functionalities.md`.
 
 ```cpp
 // Good: each method does one thing
