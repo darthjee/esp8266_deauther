@@ -8,3 +8,4 @@ A checklist of concerns to consider when fleshing out a vague issue idea (tagged
 - **Backward compatibility** — whether this breaks existing behavior, data, or integrations.
 - **Testing strategy** — how the change will be verified.
 - **Performance & security considerations** — anything relevant to load, latency, or attack surface.
+- **Hardware impact** — which boards and displays are affected, and whether the change fits in flash and RAM.
