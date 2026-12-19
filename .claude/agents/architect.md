@@ -40,6 +40,7 @@ When a task spans multiple agents:
 |------|----------|
 | `folder-structure.md` | Top-level directory layout and the role of each folder. |
 | `architecture.md` | Source layout, modules, code style, and implementation guidelines. |
+| `functionalities.md` | What the repository does, one entry per functionality. |
 | `contributing.md` | Commit guidelines, PR standards, code organization, and refactoring rules. |
 | `flow.md` | Main runtime flow of the application. |
 | `plans/` | Implementation plans for ongoing or upcoming features. |
