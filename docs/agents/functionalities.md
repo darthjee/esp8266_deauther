@@ -13,7 +13,7 @@ Use these functionalities only against networks and devices you own or are autho
 | Functionality | Summary |
 |----------------|---------|
 | [Scanning](functionalities/scanning.md) | Finds nearby access points and the stations connected to them. |
-| Target lists | Access points, stations and saved names that can be selected for a test. |
+| [Target lists](functionalities/target-lists.md) | Access points, stations and saved names that can be selected for a test. |
 | SSID list | Network names used by the beacon and probe tests. |
 | Attacks | Deauth, beacon and probe tests. |
 | Packet monitor | Shows live traffic on a channel on the display. |
