@@ -1,0 +1,97 @@
+# Contributing
+
+## Commit Guidelines
+
+- **Atomic and unitary:** each commit represents a single logical change.
+  - Good: `Add Clock::setMode`
+  - Bad: `Add Clock::setMode and refactor DisplayUI menus`
+- **No unrelated changes:** do not mix them in the same commit.
+- **Separate refactoring:** whenever possible, keep refactoring apart from features and bug fixes.
+- **Generated files:** commit them together with the source change that produced them.
+
+## Pull Requests
+
+- Open PRs against `main` of `darthjee/esp8266_deauther`, not the upstream repository.
+- Include a clear summary of the purpose and changes.
+- If the description cannot go directly in the PR, generate a file with it, but do not commit that file.
+
+## Definition of Done for PRs
+
+- The stated objective has been achieved.
+- All relevant checks pass, including tests and linting where they exist.
+- Coverage is as high as reasonably possible in `utils/font_helper/`.
+- Firmware changes compile. The PR says which board they were tried on, or that they were not tried on hardware.
+- Classes and methods have clear, focused responsibilities. Methods are small and do one thing; extract private helpers when one grows. For specs, refactor only excessive duplication.
+
+```cpp
+// Good: each method does one thing
+String Clock::regularClockString(char hour, char minute) {
+  return formatTime(hour) + ':' + formatTime(minute);
+}
+
+// Bad: one method formats, picks the font and draws
+void Clock::run() { /* ... */ }
+```
+
+### CI Checks
+
+No CI job builds or tests this code: the only workflow notifies the upstream nightly build. Run the checks for the folders you changed locally:
+
+| Modified folder | Command |
+| --- | --- |
+| `esp8266_deauther/`, `Reset_Sketch/` | `.claude/scripts/check_firmware.sh` (needs `arduino-cli` and the `deauther:esp8266` package) |
+| `web_interface/` | No automated checks. Run the web converter, then `.claude/scripts/check_firmware.sh` |
+| `utils/font_helper/` | `.claude/scripts/check_font-helper.sh` (needs Docker) |
+
+When **planning an issue**, end the plan with a step that lists the affected folders and the checks to run. Add new folders and their checks to this table.
+
+## Code Organization
+
+### File Responsibility: Class Declarers vs Scripts
+
+Source files declare classes, namespaces or helpers and do not run logic on their own. The exceptions are entrypoints:
+
+| Application | Entrypoint |
+| --- | --- |
+| Firmware | `esp8266_deauther/esp8266_deauther.ino` |
+| Reset sketch | `Reset_Sketch/Reset_Sketch.ino` |
+| Font helper | `utils/font_helper/font_helper.rb` |
+| Python tools | The scripts in `utils/` |
+
+Test files are exempt.
+
+### File Naming
+
+- **C++ classes:** CamelCase, matching the class (`Clock.h`, `Clock.cpp`).
+- **C++ namespaces and helpers:** lowercase (`wifi.h`, `settings.h`, `led.h`).
+- **Ruby:** `snake_case.rb`, with specs as `<name>_spec.rb`.
+
+### Method Order: Public Before Private
+
+Declare public members before private ones.
+
+```cpp
+class Clock {
+  public:
+    void setMode(CLOCK_MODE newMode);
+  private:
+    String formatTime(unsigned char time);
+};
+```
+
+## Dependency Injection
+
+New classes receive the data and collaborators they need as arguments, instead of loading settings or files themselves. Entrypoints and existing owners, such as `DisplayUI`, load data and pass it down. Existing firmware classes share globals declared in the sketch; do not refactor them as part of unrelated work.
+
+```cpp
+// Good: the caller passes the time in
+String clockString(char hour, char minute, char second);
+
+// Bad: the class reads the hardware clock itself
+String clockString() { return format(DS3231().getMinute()); }
+```
+
+## Refactoring Guidelines
+
+- **Reduce duplication:** move repeated code into a helper, and repeated spec setup into a factory.
+- **Keep the fork mergeable:** avoid reformatting upstream code you are not otherwise changing.
