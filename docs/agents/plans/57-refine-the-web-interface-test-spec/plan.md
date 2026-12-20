@@ -10,7 +10,7 @@ Settle the six open points of the `web-interface.md` part of the component-tests
 
 The spec plans ESLint + Jasmine with jsdom for the five `web_interface/js/*.js` scripts, without changing the scripts. `web-interface.md` currently ends with an `## Open points` section listing six questions to settle (#57). The decisions, all proven against the real scripts with a throwaway Node 22 / ESLint 9 / jsdom / Jasmine / c8 prototype, are: a jsdom harness that loads the real HTML and fakes the device via a command-recording `XMLHttpRequest`; an ESLint flat config with per-file globals that isolates 15 pre-existing script problems (tolerated, scripts frozen); per-script test cases; the `tests/web_interface/` layout with image `darthjee/circleci_node:0.3.0` and c8 coverage; a `.lang` valid-JSON + key-parity check whose currently-broken files are deferred to spun-off bug #72; and the two #43 web bugs marked `pending`.
 
-Spec: [Component tests](../../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 Spec revision: `sha256:2152bd59591c7a67d0c3a1d7745f4f678b601767a4badeeebfffc51fe796ce02`
 The spec wins on technical detail; the issue on scope.
 
