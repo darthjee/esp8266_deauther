@@ -1,6 +1,6 @@
 # Component tests
 
-- **Status:** Drafting
+- **Status:** Ready
 - **Origin:** #54
 - **Folded by:** #60
 
@@ -78,7 +78,7 @@ The tests live in a new `tests/` folder at the repository root.
 | `tests/` (the root itself) | `architect` |
 | `tests/firmware/` | `firmware` |
 | `tests/web_interface/` | `web` |
-| `tests/utils/` | Each test belongs to the agent that owns the utility: `web` for the web converter, `firmware` for the vendor list updater |
+| `tests/utils/` | Each test belongs to the agent that owns the utility: `web` for the web converter, `firmware` for the vendor list updater. The shared files at the root of `tests/utils/` (`conftest.py`, `pytest.ini`, `requirements.txt`) belong to `architect` |
 
 ## Alternatives considered
 
