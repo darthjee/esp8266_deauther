@@ -22,7 +22,7 @@ Use these functionalities only against networks and devices you own or are autho
 
 | Functionality | Summary |
 |----------------|---------|
-| Clock | Shows the time in regular, cryptic, predator or random style. |
+| [Clock](functionalities/clock.md) | Shows the time in regular, cryptic, predator or random style. |
 | Display and buttons | Menus and screens, controlled with the buttons. |
 | Serial command line | Runs commands and scripts over serial. |
 | Web interface | Controls the device from a browser, through its own access point. |
@@ -41,7 +41,7 @@ Use these functionalities only against networks and devices you own or are autho
 
 Each functionality has its own file, `docs/agents/functionalities/<name>.md`, with `<name>` in kebab case (e.g. `docs/agents/functionalities/clock.md`).
 
-A functionality with several options is itself a hub: `docs/agents/functionalities/<name>.md` gives the overview and links to one file per option in `docs/agents/functionalities/<name>/`. The clock, for example, would look like this once documented:
+A functionality with several options is itself a hub: `docs/agents/functionalities/<name>.md` gives the overview and links to one file per option in `docs/agents/functionalities/<name>/`. The clock, for example, looks like this:
 
 ```text
 docs/agents/functionalities/clock.md             # hub: overview, shared behavior, links to each mode
@@ -49,6 +49,7 @@ docs/agents/functionalities/clock/regular.md
 docs/agents/functionalities/clock/cryptic.md
 docs/agents/functionalities/clock/predator.md
 docs/agents/functionalities/clock/random.md
+docs/agents/functionalities/clock/set-time.md
 ```
 
 ## Templates
