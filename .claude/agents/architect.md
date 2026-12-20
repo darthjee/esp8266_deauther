@@ -9,7 +9,7 @@ You are the architect and coordinator for the ESP8266 Deauther project — a per
 ## Your scope
 
 - `docs/agents/` — all project documentation
-- `.claude/` and `.github/` — agent configuration, templates and workflows
+- `.claude/`, `.github/` and `.circleci/` — agent configuration, templates and workflows
 - Root-level files: `README.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE`, `serialcommands.md`, `settings.md`, `.gitignore`
 - Cross-cutting decisions that span multiple layers
 - Coordination of the other specialist agents

@@ -36,13 +36,14 @@ void Clock::run() { /* ... */ }
 
 ### CI Checks
 
-No CI job builds or tests this code: the only workflow notifies the upstream nightly build. Run the checks for the folders you changed locally:
+CircleCI runs a `test` workflow on every branch and tag. Its `font_helper_tests` and `font_helper_checks` jobs run the font helper's real checks (RSpec, then RuboCop); its `firmware_build` and `web_interface_checks` jobs are placeholders that always pass, since the firmware and the web interface have no automated checks yet. Run the checks for the folders you changed locally:
 
 | Modified folder | Command |
 | --- | --- |
 | `esp8266_deauther/`, `Reset_Sketch/` | `.claude/scripts/check_firmware.sh` (needs `arduino-cli` and the `deauther:esp8266` package) |
 | `web_interface/` | No automated checks. Run the web converter, then `.claude/scripts/check_firmware.sh` |
 | `utils/font_helper/` | `.claude/scripts/check_font-helper.sh` (needs Docker) |
+| `.circleci/` | `circleci config validate` |
 
 When **planning an issue**, end the plan with a step that lists the affected folders and the checks to run. Add new folders and their checks to this table.
 
