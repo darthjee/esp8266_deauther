@@ -12,13 +12,13 @@ The firmware looks for nearby access points and the stations (client devices) co
 | Stations | Stations of the known access points | Yes, otherwise it becomes a full scan | 30 s on the display, 15 s elsewhere |
 | Both | Access points, then their stations | No | 15 s (not offered by the web page) |
 
-A fourth mode, `wifi` (sniffer), scans for traffic without requiring an access point scan first. It is used by the packet monitor rather than by the scan screens above.
+A fourth mode, `wifi` (sniffer), scans for traffic without requiring an access point scan first. It is used by the [packet monitor](packet-monitor.md) rather than by the scan screens above.
 
 ## How to use it
 
 ### Display
 
-The `SCAN` menu offers `SCAN AP + ST`, `SCAN APs` and `SCAN Stations`. Selecting any of them switches to a loading screen that shows the scan's progress, the packets seen per second and (while sniffing) a live packet-rate graph. Pressing either the A or the B button stops the scan and returns to the menu.
+The `SCAN` menu offers `SCAN AP + ST`, `SCAN APs` and `SCAN Stations`. Selecting any of them switches to a loading screen that shows the scan's progress and the packets seen per second. Pressing either the A or the B button stops the scan and returns to the menu.
 
 ### Serial command line
 

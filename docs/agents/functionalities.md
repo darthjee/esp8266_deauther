@@ -16,7 +16,7 @@ Use these functionalities only against networks and devices you own or are autho
 | [Target lists](functionalities/target-lists.md) | Access points, stations and saved names that can be selected for a test. |
 | [SSID list](functionalities/ssid-list.md) | Network names used by the beacon and probe tests. |
 | [Attacks](functionalities/attacks.md) | Deauth, beacon and probe tests. |
-| Packet monitor | Shows live traffic on a channel on the display. |
+| [Packet monitor](functionalities/packet-monitor.md) | Shows live traffic on a channel on the display. |
 
 ### Interfaces and device
 
