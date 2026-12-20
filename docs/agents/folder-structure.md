@@ -11,6 +11,7 @@
 | `docs/agents/` | Documentation for agents and contributors. |
 | `.github/` | Issue, PR and commit templates, contribution docs and workflows. |
 | `.claude/` | Claude Code agents, check scripts and shared settings. |
+| `.circleci/` | CircleCI pipeline configuration. |
 | `arduino-cli.yaml` | Board manager URL for the `deauther:esp8266` package. |
 | `serialcommands.md` | Reference for the serial command line. |
 | `settings.md` | Reference for the firmware settings. |
