@@ -1,6 +1,6 @@
 # Component tests
 
-- **Status:** Ready
+- **Status:** Implementing
 - **Origin:** #54
 - **Folded by:** #60
 
@@ -89,18 +89,19 @@ The tests live in a new `tests/` folder at the repository root.
 
 ## Order of work
 
-#56, #57 and #58 refine the parts, in parallel. #59 then splits the spec into implementation issues, and #60 folds it once they are done. The expected implementation issues, which the finished spec may change:
+#59 produced the list below, replacing the eight-row version that was written before #56, #57 and #58 refined the parts:
 
 | # | Implementation issue | Agent | Depends on | Part |
 | --- | --- | --- | --- | --- |
-| 1 | Compile the firmware on CI, and fix `utils/arduino-cli-compile.py` to fail on a compile error | `firmware`, `architect` | - | [firmware-build.md](firmware-build.md) |
-| 2 | Set up the firmware unit tests and the Arduino host library, covering `SimpleList` and `Clock` | `firmware`, `architect` | - | [firmware-unit-tests.md](firmware-unit-tests.md) |
-| 3 | Test the helpers in `functions.h` | `firmware` | 2 | [firmware-unit-tests.md](firmware-unit-tests.md) |
-| 4 | Test `Names`, `SSIDs` and `Stations`, adding the fake `WiFi` | `firmware` | 2, 3 | [firmware-unit-tests.md](firmware-unit-tests.md) |
-| 5 | Set up the web interface lint and tests, covering `site.js` | `web`, `architect` | - | [web-interface.md](web-interface.md) |
-| 6 | Test the scan, SSID, attack and settings page scripts | `web` | 5 | [web-interface.md](web-interface.md) |
-| 7 | Make the web converter repeatable, test it, and check the generated files | `web`, `architect` | - | [python-utilities.md](python-utilities.md) |
-| 8 | Test the vendor list updater | `firmware`, `architect` | 7 | [python-utilities.md](python-utilities.md) |
+| 1 | #85 — Compile the firmware and the reset sketch on CI | `firmware`, `architect` | - | [firmware-build.md](firmware-build.md) |
+| 2 | #86 — Set up the firmware unit tests and the Arduino host library | `firmware`, `architect` | - | [firmware-unit-tests.md](firmware-unit-tests.md) |
+| 3 | #87 — Test the helpers in `functions.h` | `firmware` | 2 | [firmware-unit-tests.md](firmware-unit-tests.md) |
+| 4 | #88 — Test `Names`, `SSIDs` and `Stations` with a fake `WiFi` | `firmware` | 2, 3 | [firmware-unit-tests.md](firmware-unit-tests.md) |
+| 5 | #89 — Set up the web interface lint and specs | `web`, `architect` | - | [web-interface.md](web-interface.md) |
+| 6 | #90 — Test the scan, SSID, attack and settings page scripts | `web` | 5 | [web-interface.md](web-interface.md) |
+| 7 | #91 — Make the web converter repeatable and testable | `web`, `architect` | - | [python-utilities.md](python-utilities.md) |
+| 8 | #92 — Check and regenerate the committed web files | `web` | 7 | [python-utilities.md](python-utilities.md) |
+| 9 | #93 — Test the vendor list updater | `firmware`, `architect` | 7 | [python-utilities.md](python-utilities.md) |
 
 Issues 1, 2, 5 and 7 can be done in parallel; each edits `.circleci/config.yml` in a different place.
 
