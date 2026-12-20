@@ -25,7 +25,7 @@ Use these functionalities only against networks and devices you own or are autho
 | [Clock](functionalities/clock.md) | Shows the time in regular, cryptic, predator or random style. |
 | [Display and buttons](functionalities/display.md) | Menus and screens, controlled with the buttons. |
 | [Serial command line](functionalities/command-line.md) | Runs commands and scripts over serial. |
-| Web interface | Controls the device from a browser, through its own access point. |
+| [Web interface](functionalities/web-interface.md) | Controls the device from a browser, through its own access point. |
 | Settings and persistence | Keeps settings and data across restarts, and resets them. |
 | Status LED | Shows the current activity through the LED. |
 | Board support | Supported boards and their pins, display and LED. |
