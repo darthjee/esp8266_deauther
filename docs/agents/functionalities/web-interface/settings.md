@@ -4,7 +4,7 @@ The access point, the server and the translations work as described in [Web inte
 
 ## What it does
 
-Served at `/settings.html`. Shows every setting the firmware exposes and lets each one be changed. The settings themselves are documented in the root [settings.md](../../../../settings.md), and how they are stored belongs to [#34](https://github.com/darthjee/esp8266_deauther/issues/34) (not documented yet) — no setting values are listed here.
+Served at `/settings.html`. Shows every setting the firmware exposes and lets each one be changed. The settings themselves are documented in the root [settings.md](../../../../settings.md), and how they are stored is covered by [Settings and persistence](../settings.md) — no setting values are listed here.
 
 ## What it shows
 
