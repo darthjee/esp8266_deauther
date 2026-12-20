@@ -12,7 +12,7 @@ The Python utilities have no tests and no CI job, and the committed generated fi
 
 The decisions, all proven with a throwaway prototype — a refactored `webConverter.py`, the bundled minifier with its `anglerfish` import removed, a refactored `update_manuf.py`, and a full `tests/utils/` suite run on the host (Python 3.14.2) and in `darthjee/circleci_python:0.2.0` (Python 3.12.16): 21 tests, 0.88 s, 89% coverage, no network — are: move the converter's work into functions and test it in-process; make its output repeatable with `gzip.compress(..., mtime=0)`, sorted sources and a wiped output tree; check the generated files by comparing decompressed content and parsed PROGMEM arrays; **drop `anglerfish` entirely**, since the three functions the converter calls need only the standard library, which also drops the Python 3.8 pin; test `update_manuf.py` through a `file://` sample URL; and lay the suite out under `tests/utils/` with a pinned `requirements.txt` and `pytest-cov`. The `-s` flag's README mismatch, found along the way, was spun off as #78.
 
-Spec: [Component tests](../../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 Spec revision: `sha256:6e8afd7bf83213d1eb5eaee2a562cb028314a4668244941903a2770214c8bf98`
 The spec wins on technical detail; the issue on scope.
 
