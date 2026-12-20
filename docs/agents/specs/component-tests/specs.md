@@ -36,7 +36,7 @@ Out of scope:
 - The vendored libraries in `esp8266_deauther/src/`, the vendored `css_html_js_minify`, and the superseded `utils/old_web_converter/`.
 - Tests on real or emulated hardware, and tests that send or capture WiFi packets.
 - Unit tests for `Attack`, `Scan`, `wifi`, `DisplayUI`, `CLI` and `led`. They are only compiled for now.
-- Fixing the known bugs (#40, #43, #46, #50), and releases or deploys.
+- Fixing the known bugs (#40, #43, #46, #50, #67), and releases or deploys.
 - Uploading coverage to Codacy or any other service.
 - `.github/workflows/nightly.yml`.
 
@@ -48,7 +48,7 @@ Compatibility and hardware impact:
 ## Parts
 
 - [firmware-build.md](firmware-build.md): the `arduino-cli` job, the boards compiled, pinned versions and caching.
-- [firmware-unit-tests.md](firmware-unit-tests.md): the GoogleTest setup, the stand-ins for the Arduino types, and the code that gets tests.
+- [firmware-unit-tests.md](firmware-unit-tests.md): the GoogleTest setup, the real Arduino types from the pinned package with a few hand-written stand-ins, and the code that gets tests.
 - [web-interface.md](web-interface.md): the ESLint, Jasmine and jsdom setup, and what is tested.
 - [python-utilities.md](python-utilities.md): the web converter changes, the check for outdated generated files, and the vendor list updater tests.
 
@@ -64,7 +64,7 @@ These apply to every job the parts describe:
 
 ## Known bugs
 
-#40, #43, #46 and #50 are open. Tests and the fixes for these bugs do not wait for each other:
+#40, #43, #46, #50 and #67 are open. Tests and the fixes for these bugs do not wait for each other:
 
 - A test that runs into a known bug is left pending with the issue number. CI stays green, and wrong behavior is never recorded as expected.
 - A fix made after the tests exist enables or adds the test for it.
@@ -93,10 +93,10 @@ The tests live in a new `tests/` folder at the repository root.
 
 | # | Implementation issue | Agent | Depends on | Part |
 | --- | --- | --- | --- | --- |
-| 1 | Compile the firmware on CI | `firmware`, `architect` | - | [firmware-build.md](firmware-build.md) |
-| 2 | Set up the firmware unit tests, covering `SimpleList` and `Clock` | `firmware`, `architect` | - | [firmware-unit-tests.md](firmware-unit-tests.md) |
+| 1 | Compile the firmware on CI, and fix `utils/arduino-cli-compile.py` to fail on a compile error | `firmware`, `architect` | - | [firmware-build.md](firmware-build.md) |
+| 2 | Set up the firmware unit tests and the Arduino host library, covering `SimpleList` and `Clock` | `firmware`, `architect` | - | [firmware-unit-tests.md](firmware-unit-tests.md) |
 | 3 | Test the helpers in `functions.h` | `firmware` | 2 | [firmware-unit-tests.md](firmware-unit-tests.md) |
-| 4 | Test `Names`, `SSIDs` and `Stations` | `firmware` | 2, 3 | [firmware-unit-tests.md](firmware-unit-tests.md) |
+| 4 | Test `Names`, `SSIDs` and `Stations`, adding the fake `WiFi` | `firmware` | 2, 3 | [firmware-unit-tests.md](firmware-unit-tests.md) |
 | 5 | Set up the web interface lint and tests, covering `site.js` | `web`, `architect` | - | [web-interface.md](web-interface.md) |
 | 6 | Test the scan, SSID, attack and settings page scripts | `web` | 5 | [web-interface.md](web-interface.md) |
 | 7 | Make the web converter repeatable, test it, and check the generated files | `web`, `architect` | - | [python-utilities.md](python-utilities.md) |
