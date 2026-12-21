@@ -67,7 +67,7 @@ A single pin, `HIGHLIGHT_LED` (16), set by three board blocks in `A_config.h`: `
 - `web_interface/js/settings.js`: renders `ledEnabled` as a generic settings checkbox.
 - [serialcommands.md#led](../../../serialcommands.md#led), [`ledEnabled`](../../../settings.md#ledenabled) and [`minDeauths`](../../../settings.md#mindeauths).
 - [Settings and persistence](settings.md) and [Scanning](scanning.md) — the siblings referenced above.
-- Per-board pins and colour overrides: not documented yet, owned by [#36](https://github.com/darthjee/esp8266_deauther/issues/36). `esp8266_deauther/A_config.h` is the source until then.
+- [Board support](board-support.md): per-board LED pins, types and colour overrides.
 
 ## Limitations
 

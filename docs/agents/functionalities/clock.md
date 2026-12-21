@@ -50,7 +50,7 @@ The fonts are arrays in `esp8266_deauther/src/esp8266-oled-ssd1306-4.1.0/OLEDDis
 
 - `esp8266_deauther/Clock.{h,cpp}`: the font and the text for each mode.
 - `esp8266_deauther/DisplayUI.{h,cpp}`: the time, the `CLOCK` menu, the buttons and `drawClock()`.
-- `esp8266_deauther/A_config.h`: which boards define `RTC_DS3231`.
+- `esp8266_deauther/A_config.h`: which boards define `RTC_DS3231`. See [Board support](board-support.md) for every board's full profile.
 - `esp8266_deauther/src/esp8266-oled-ssd1306-4.1.0/OLEDDisplayFonts.h`: the clock fonts.
 - `esp8266_deauther/src/DS3231-1.0.3/`: the clock module library.
 - `utils/font_helper/`: the tool that generates the fonts (not documented yet).

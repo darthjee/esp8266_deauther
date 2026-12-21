@@ -134,7 +134,7 @@ A compile-time define in `DisplayUI.h`, added by this fork in [#20](https://gith
 - `esp8266_deauther/CLI.cpp`: the `screen` command (`screen on`, `screen off`, `screen mode`).
 - [settings.md](../../../settings.md): `displayInterface` (enables the display at boot) and `displayTimeout` (turns the display off after that many seconds without a button press).
 - [serialcommands.md](../../../serialcommands.md): the `screen` command reference.
-- Board support (not documented yet): pin wiring, display controller setup and which boards define which buttons and LED.
+- [Board support](board-support.md): pin wiring, display controller setup and which boards define which buttons and LED.
 
 ## Limitations
 
