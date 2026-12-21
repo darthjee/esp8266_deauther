@@ -1,0 +1,107 @@
+cmake_minimum_required(VERSION 3.20)
+project(firmware_tests LANGUAGES C CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+option(FIRMWARE_TESTS_COVERAGE "Build the firmware tests with coverage instrumentation" OFF)
+option(FIRMWARE_TESTS_SANITIZE "Build the firmware tests with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+
+include(FetchContent)
+
+set(BUILD_GMOCK OFF CACHE BOOL "" FORCE)
+set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+  googletest
+  URL https://github.com/google/googletest/releases/download/v1.18.0/googletest-1.18.0.tar.gz
+  URL_HASH SHA256=6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5
+)
+
+FetchContent_Declare(
+  arduino_core
+  URL https://github.com/spacehuhntech/arduino/releases/download/deauther-esp8266-2.7.5/deauther-esp8266-arduino-core-2.7.5.zip
+  URL_HASH SHA256=53a2117409e3948df4104e654cd5231ec156ecf6be2e37e1ec4c61f4a19814cd
+)
+
+FetchContent_MakeAvailable(googletest arduino_core)
+
+set(ESP8266_DEAUTHER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../esp8266_deauther")
+
+set(CORE "${arduino_core_SOURCE_DIR}/cores/esp8266")
+set(HOST "${arduino_core_SOURCE_DIR}/tests/host")
+set(SUPPORT "${CMAKE_CURRENT_SOURCE_DIR}/support")
+set(LITTLEFS_SRC "${arduino_core_SOURCE_DIR}/libraries/LittleFS/src")
+
+add_library(arduino_host STATIC
+  "${CORE}/Stream.cpp"
+  "${CORE}/WString.cpp"
+  "${CORE}/Print.cpp"
+  "${CORE}/FS.cpp"
+  "${CORE}/core_esp8266_noniso.cpp"
+  "${CORE}/spiffs_api.cpp"
+  "${CORE}/spiffs/spiffs_cache.cpp"
+  "${CORE}/spiffs/spiffs_check.cpp"
+  "${CORE}/spiffs/spiffs_gc.cpp"
+  "${CORE}/spiffs/spiffs_hydrogen.cpp"
+  "${CORE}/spiffs/spiffs_nucleus.cpp"
+  "${LITTLEFS_SRC}/LittleFS.cpp"
+  "${LITTLEFS_SRC}/lfs.c"
+  "${LITTLEFS_SRC}/lfs_util.c"
+  "${HOST}/common/Arduino.cpp"
+  "${HOST}/common/WMath.cpp"
+  "${HOST}/common/noniso.c"
+  "${HOST}/common/flash_hal_mock.cpp"
+  "${HOST}/common/littlefs_mock.cpp"
+  "${SUPPORT}/support.cpp"
+)
+
+target_include_directories(arduino_host PUBLIC
+  "${SUPPORT}"
+  "${HOST}"
+  "${HOST}/common"
+  "${CORE}"
+  "${LITTLEFS_SRC}"
+  "${arduino_core_SOURCE_DIR}/tools/sdk/include"
+)
+
+target_compile_options(arduino_host PUBLIC
+  -funsigned-char
+  "-include${SUPPORT}/prelude.h"
+)
+target_compile_options(arduino_host PRIVATE -w)
+
+target_compile_definitions(arduino_host PUBLIC
+  HOST_MOCK=1
+  LWIP_IPV6=0
+)
+
+if(FIRMWARE_TESTS_COVERAGE)
+  target_compile_options(arduino_host PUBLIC --coverage)
+  target_link_options(arduino_host PUBLIC --coverage)
+endif()
+
+if(FIRMWARE_TESTS_SANITIZE)
+  target_compile_options(arduino_host PUBLIC -fsanitize=address,undefined)
+  target_link_options(arduino_host PUBLIC -fsanitize=address,undefined)
+endif()
+
+add_library(firmware STATIC
+  "${ESP8266_DEAUTHER_DIR}/Clock.cpp"
+)
+
+target_link_libraries(firmware PUBLIC arduino_host)
+target_compile_options(firmware PUBLIC "SHELL:-idirafter ${ESP8266_DEAUTHER_DIR}")
+
+enable_testing()
+include(GoogleTest)
+
+add_executable(firmware_tests
+  support_test.cpp
+  simple_list_test.cpp
+  clock_test.cpp
+)
+
+target_link_libraries(firmware_tests PRIVATE firmware GTest::gtest_main)
+
+gtest_discover_tests(firmware_tests)

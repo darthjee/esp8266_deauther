@@ -70,7 +70,10 @@ All were reproduced with the prototype, except where noted:
 | #46 | `SSIDs::load()` does not restore random mode |
 | #46 | `SSIDs::cloneSelected()` saves an open network as WPA2 |
 | #67 | `SimpleList`: `search()` without a match, `add(0, item)`, `insert()` after a read, and `add()` after removing the only item. `searchNext()` was found by reading |
+| #67 | `SimpleList::getLast()` returns the wrong item right after sorting items of 24 bytes or more |
+| #67 | `SimpleList::moveToEnd()` on a single-item list corrupts the list, breaking `getFirst()` and crashing `clear()` |
 | #67 | `Stations::remove(ssid)` skips entries |
+| #63 | `Clock`'s random mode does not cache the text at 00:00:00 |
 
 #67's out-of-bounds reads and writes (`str()`, `keyword()`, `searchVendor()`, and `add()` after removing the only item) may only show up with the sanitizers on.
 
@@ -78,4 +81,12 @@ All were reproduced with the prototype, except where noted:
 
 A new `firmware_tests` job in the `test` workflow, in `cimg/base:2026.11`, builds and runs the tests with CTest and calls `.claude/scripts/check_firmware_tests.sh`. The image already has CMake and a C++ compiler. The job installs `gcovr`, which the image may not have; `gcovr` prints the coverage of the firmware files. It caches the two `FetchContent` downloads. It fails when the tests do not compile or when one fails. It follows the shared [CI rules](specs.md#ci-rules).
 
-The prototype built and ran in about 30 seconds, but in `ubuntu:24.04`, not in the job's `cimg/base:2026.11` image; the time in that image is still to be measured by the implementation issue.
+## Measured results
+
+Measured in a throwaway copy, in `cimg/base:2026.11` (amd64), with 2 CPUs under amd64 emulation (the host is arm64):
+
+- `.claude/scripts/check_firmware_tests.sh` passes clean: 77 tests, 0 failed, 12 skipped as pending known-bug cases, with `gcovr` installed as the CI job does.
+- Without the `_deps` cache (both `FetchContent` downloads fetched and extracted from scratch): about 1 minute 48 seconds.
+- With only `tests/firmware/build/_deps/` restored, as `restore_cache` would do, and the rest of the build folder absent: about 33 seconds.
+
+Still to be measured by a pull request's actual CircleCI run, which would not be under emulation and may have different CPU and network characteristics.

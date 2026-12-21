@@ -36,7 +36,7 @@ Out of scope:
 - The vendored libraries in `esp8266_deauther/src/`, the vendored `css_html_js_minify`, and the superseded `utils/old_web_converter/`.
 - Tests on real or emulated hardware, and tests that send or capture WiFi packets.
 - Unit tests for `Attack`, `Scan`, `wifi`, `DisplayUI`, `CLI` and `led`. They are only compiled for now.
-- Fixing the known bugs (#40, #43, #46, #50, #67), and releases or deploys.
+- Fixing the known bugs (#40, #43, #46, #50, #63, #67), and releases or deploys.
 - Uploading coverage to Codacy or any other service.
 - `.github/workflows/nightly.yml`.
 
@@ -64,7 +64,7 @@ These apply to every job the parts describe:
 
 ## Known bugs
 
-#40, #43, #46, #50 and #67 are open. Tests and the fixes for these bugs do not wait for each other:
+#40, #43, #46, #50, #63 and #67 are open. Tests and the fixes for these bugs do not wait for each other:
 
 - A test that runs into a known bug is left pending with the issue number. CI stays green, and wrong behavior is never recorded as expected.
 - A fix made after the tests exist enables or adds the test for it.
