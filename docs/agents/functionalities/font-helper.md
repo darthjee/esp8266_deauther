@@ -68,7 +68,7 @@ Loads an existing font from the byte format described in [The `font.txt` input](
 
 ### AddCharacter
 
-Adds one character built directly from a binary pattern, rather than from a PBM image. Every image-based script uses it once, to add the space (code 32), which usually has no drawn image of its own. Keyword arguments: `code:` (required), `width:` (optional, defaults to the font's own `width`), `binary:` (optional; when left out, the character's bitmap is empty, i.e. blank).
+Adds one character built directly from a binary pattern, rather than from a PBM image. `crypt`, `crypt_36` and `predator` each use it once, to add the space (code 32), which has no PBM image of its own in those fonts (`random`'s space, by contrast, does have an image and is read with the rest by `ReadImages`). Keyword arguments: `code:` (required), `width:` (optional, defaults to the font's own `width`), `binary:` (optional; when left out, the character's bitmap is empty, i.e. blank).
 
 ```yaml
 - command: AddCharacter
@@ -215,7 +215,7 @@ Nothing automates this, so it is a manual procedure: run the font's script (`./f
 
 The five folders under `utils/font_helper/fonts/` show two shapes of the pipeline:
 
-- **Build from images** — `CreateFont`, `AddCharacter` for the space, `ReadImages`, `Write`: used by `crypt`, `crypt_36`, `predator` and `random`.
+- **Build from images** — `CreateFont`, `AddCharacter` for the space, `ReadImages`, `Write`: used by `crypt`, `crypt_36` and `predator`. `random` follows the same shape minus the `AddCharacter` step, since its space (code 32) has its own `32.pbm` and is read by `ReadImages` like every other character.
 - **Trim an existing font** — `Open`, `RemoveRange` twice, `Crop`, `Write`: used by `simplified`, which opens the 224-character `font.txt`, keeps only the space and `0`–`:`, and shaves two pixel rows off the top and bottom of what remains.
 
 `fonts/predator/` also keeps `predator.xcf`, the GIMP source, and `predator.jpeg`, the reference image its glyphs were traced from — neither is read by the pipeline.
