@@ -17,6 +17,8 @@ workflows:
           filters: *all_tags
       - firmware_build:
           filters: *all_tags
+      - firmware_tests:
+          filters: *all_tags
       # Placeholder: to be replaced by a check that webfiles.h is up to date and a JavaScript lint.
       - placeholder:
           name: web_interface_checks
@@ -71,6 +73,29 @@ jobs:
       - run:
           name: Compile the firmware and the reset sketch
           command: .claude/scripts/check_firmware.sh
+
+  # Builds and runs the firmware's GoogleTest suite (tests/firmware).
+  # See docs/agents/specs/component-tests/firmware-unit-tests.md.
+  firmware_tests:
+    docker:
+      - image: cimg/base:2026.11
+    steps:
+      - checkout
+      - run:
+          name: Install gcovr
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends gcovr
+      - restore_cache:
+          keys:
+            - firmware-tests-deps-googletest-1.18.0-deauther-esp8266-2.7.5
+      - run:
+          name: Build and run the firmware tests
+          command: .claude/scripts/check_firmware_tests.sh
+      - save_cache:
+          key: firmware-tests-deps-googletest-1.18.0-deauther-esp8266-2.7.5
+          paths:
+            - tests/firmware/build/_deps
 
   # Always passes. Reserves the job name of a component that has no checks yet.
   placeholder:
