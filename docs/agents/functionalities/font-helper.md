@@ -234,6 +234,7 @@ The five folders under `utils/font_helper/fonts/` show two shapes of the pipelin
 - `esp8266_deauther/src/esp8266-oled-ssd1306-4.1.0/OLEDDisplayFonts.h`: where a generated font is installed by hand.
 - `esp8266_deauther/Clock.{h,cpp}`: where an installed font's array name is used.
 - `.claude/scripts/check_font-helper.sh`: runs the font helper's RSpec suite and RuboCop over `utils/font_helper/source` and `utils/font_helper/spec`. That test and lint setup is out of scope for this page.
+- `development-tools.md`: the other tools under `utils/` (not yet written; this will become a link once that page exists).
 
 ## Limitations
 
