@@ -27,7 +27,7 @@ Use these functionalities only against networks and devices you own or are autho
 | [Serial command line](functionalities/command-line.md) | Runs commands and scripts over serial. |
 | [Web interface](functionalities/web-interface.md) | Controls the device from a browser, through its own access point. |
 | [Settings and persistence](functionalities/settings.md) | Keeps settings and data across restarts, and resets them. |
-| Status LED | Shows the current activity through the LED. |
+| [Status LED](functionalities/status-led.md) | Shows the current activity through the LED. |
 | Board support | Supported boards and their pins, display and LED. |
 
 ### Tools
