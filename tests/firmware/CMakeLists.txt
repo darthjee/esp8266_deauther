@@ -98,6 +98,7 @@ include(GoogleTest)
 
 add_executable(firmware_tests
   support_test.cpp
+  simple_list_test.cpp
 )
 
 target_link_libraries(firmware_tests PRIVATE firmware GTest::gtest_main)
