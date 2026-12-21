@@ -36,11 +36,11 @@ void Clock::run() { /* ... */ }
 
 ### CI Checks
 
-CircleCI runs a `test` workflow on every branch and tag. Its `font_helper_tests` and `font_helper_checks` jobs run the font helper's real checks (RSpec, then RuboCop); its `firmware_build` and `web_interface_checks` jobs are placeholders that always pass, since the firmware and the web interface have no automated checks yet. Run the checks for the folders you changed locally:
+CircleCI runs a `test` workflow on every branch and tag. Its `font_helper_tests` and `font_helper_checks` jobs run the font helper's real checks (RSpec, then RuboCop); its `firmware_build` job compiles the firmware and the reset sketch with `arduino-cli`; its `web_interface_checks` job is a placeholder that always passes, since the web interface has no automated checks yet. Run the checks for the folders you changed locally:
 
 | Modified folder | Command |
 | --- | --- |
-| `esp8266_deauther/`, `Reset_Sketch/` | `.claude/scripts/check_firmware.sh` (needs `arduino-cli` and the `deauther:esp8266` package) |
+| `esp8266_deauther/`, `Reset_Sketch/` | `.claude/scripts/check_firmware.sh` (needs `arduino-cli` 1.6.1 and the `deauther:esp8266` 2.7.5 package, matching what CI installs) |
 | `web_interface/` | No automated checks. Run the web converter, then `.claude/scripts/check_firmware.sh` |
 | `utils/font_helper/` | `.claude/scripts/check_font-helper.sh` (needs Docker) |
 | `.circleci/` | `circleci config validate` |
