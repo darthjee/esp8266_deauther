@@ -45,7 +45,8 @@ These came out of reading the code while scoping the issue, and were re-checked 
 
 - `led::update()`, called once per `loop()` pass (`esp8266_deauther.ino`), picks the mode in a fixed priority order: **off** when the LED setting is disabled, else **scan** while `scan.isScanning() && scan.deauths < min_deauth_frames`, else **attack** while `attack.isRunning()`, else **idle**. Only the first matching branch runs.
 - The condition reads `settings::getLEDSettings().enabled` in the code; `ledEnabled` is the name it carries in the settings JSON and in `set`.
-- The scan branch's second condition is what makes the LED a deauth detector: during a sniffer scan the LED stays in scan color until enough deauth frames are seen, then falls through to attack or idle. `web_interface/scan.html` tells the user to "wait until the blue LED turns off (or changes to green)" — the page should explain which state that actually is, and link to the `minDeauthFrames` setting, since the threshold is what decides when the LED gives up on scan color.
+- The scan branch's second condition is what makes the LED a deauth detector: during a sniffer scan the LED stays in scan color until enough deauth frames are seen, then falls through to attack or idle. `web_interface/scan.html` tells the user to "wait until the blue LED turns off (or changes to green)" — the page should explain which state that actually is, and link to the threshold setting, since it is what decides when the LED gives up on scan color.
+- **Name the threshold setting correctly**: the struct field is `min_deauth_frames` (`settings.h`), seeded from `MIN_DEAUTH_FRAMES` (default 3), but the key users see in `get`/`set` and in `/settings.json` is **`minDeauths`** (`language.h:604`), documented at [settings.md](../../../settings.md#mindeauths). Do not invent a `minDeauthFrames` key — it does not exist.
 - `led::setMode()` repaints only when the mode changed, unless `force` is passed. `CLI.cpp:818` forces idle; the 5-second reset-button path in `esp8266_deauther.ino` calls `setMode(SCAN)` and `setMode(IDLE)` directly around the reset.
 
 #### Colors and brightness
@@ -81,7 +82,7 @@ These came out of reading the code while scoping the issue, and were re-checked 
 The three interfaces, so the page does not have to rediscover them:
 
 - **Display**: nothing for the status LED. The only LED entry is the highlight-LED toggle in the main menu, and only on boards that define `HIGHLIGHT_LED`.
-- **Serial command line**: `led <r> <g> <b>`, `led <#rrggbb>`, and `set ledEnabled <bool>` — link to [serialcommands.md](../../../serialcommands.md#led) and [settings.md](../../../settings.md#ledenabled) instead of restating them. Also link `minDeauthFrames`, since it decides how long scan color lasts.
+- **Serial command line**: `led <r> <g> <b>`, `led <#rrggbb>`, and `set ledEnabled <bool>` — link to [serialcommands.md](../../../serialcommands.md#led) and [settings.md](../../../settings.md#ledenabled) instead of restating them. Also link [`minDeauths`](../../../settings.md#mindeauths), since it decides how long scan color lasts.
 - **Web interface**: no dedicated LED control. `ledEnabled` shows up as a checkbox in the settings form only because `web_interface/js/settings.js` renders every key of `/settings.json`; link to [web-interface/settings.md](../functionalities/web-interface/settings.md).
 
 ### Known bugs to link
