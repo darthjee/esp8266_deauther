@@ -31,6 +31,12 @@ typedef uint32_t uint32;
 #define ESP8266 1
 #define F_CPU 80000000
 
+// Normally defined by the SDK's c_types.h, which nothing on the host build
+// includes (PolledTimeout.h, pulled in by HardwareSerial.h for Serial,
+// uses IRAM_ATTR directly). Placement in IRAM has no meaning on the host.
+#define ICACHE_RAM_ATTR
+#define IRAM_ATTR ICACHE_RAM_ATTR
+
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -45,6 +45,7 @@ add_library(arduino_host STATIC
   "${CORE}/spiffs/spiffs_gc.cpp"
   "${CORE}/spiffs/spiffs_hydrogen.cpp"
   "${CORE}/spiffs/spiffs_nucleus.cpp"
+  "${CORE}/HardwareSerial.cpp"
   "${LITTLEFS_SRC}/LittleFS.cpp"
   "${LITTLEFS_SRC}/lfs.c"
   "${LITTLEFS_SRC}/lfs_util.c"
@@ -53,6 +54,7 @@ add_library(arduino_host STATIC
   "${HOST}/common/noniso.c"
   "${HOST}/common/flash_hal_mock.cpp"
   "${HOST}/common/littlefs_mock.cpp"
+  "${HOST}/common/MockUART.cpp"
   "${SUPPORT}/support.cpp"
 )
 
@@ -100,6 +102,7 @@ add_executable(firmware_tests
   support_test.cpp
   simple_list_test.cpp
   clock_test.cpp
+  functions_test.cpp
 )
 
 target_link_libraries(firmware_tests PRIVATE firmware GTest::gtest_main)
