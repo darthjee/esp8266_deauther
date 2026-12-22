@@ -29,6 +29,7 @@
 | Subdirectory | Description |
 |--------------|-------------|
 | `firmware/` | GoogleTest tests for the firmware logic that does not need the radio or the display, with a CMake project and a host build of the real Arduino code. The build folder, `tests/firmware/build/`, is never committed. |
+| `web_interface/` | ESLint and Jasmine/jsdom specs for the web interface's served scripts (`web_interface/js/*.js`) and the `.lang` translation files, with a committed `yarn.lock`. `node_modules/` and the generated coverage folders are never committed. |
 
 ## utils
 
