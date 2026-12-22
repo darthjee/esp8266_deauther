@@ -311,15 +311,13 @@ TEST(StationsRemoveBySsidTest, RemoveDropsTheStationLinkedToTheSsid) {
   resetAccesspoints();
 }
 
-// ===== #40 pending row ===== //
+// ===== remove the oldest station ===== //
 
-// Stations::removeOldest() keeps the entry with the *greatest* time (the
-// newest), removing the oldest's neighbours instead of the oldest station
-// itself. Written for the correct behavior: the station with the smallest
-// time (the actual oldest) should be removed.
-TEST(StationsPendingTest, RemoveOldestRemovesTheStationWithTheSmallestTime) {
-  GTEST_SKIP() << "Known bug #40";
-
+// Stations::removeOldest() used to keep the entry with the *greatest* time
+// (the newest), removing the oldest's neighbours instead of the oldest
+// station itself. Fixed by #40: the station with the smallest time (the
+// actual oldest) is now the one removed.
+TEST(StationsRemoveOldestTest, RemoveOldestRemovesTheStationWithTheSmallestTime) {
   Stations stations;
   uint8_t mac1[6], mac2[6], mac3[6];
 
