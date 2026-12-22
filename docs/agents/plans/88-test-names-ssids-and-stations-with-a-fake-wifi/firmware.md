@@ -10,7 +10,7 @@ Main plan: [plan.md](plan.md)
 
 `Accesspoints`, `Names`, `SSIDs` and `Stations` cross-reference each other through file-scope globals (`names`, `ssids`, `accesspoints`, `stations`) and two more globals they read directly (`currentTime`, `wifi_channel`). None of the four `.cpp` files are compiled into the test binary yet, and no support file defines those globals.
 
-Spec: [Component tests](../../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 Spec revision: `sha256:a5c697a0c06d0dd354e8fe994dabb72f49090757cbbf3b9cecf89fac265caba4`
 The spec wins on technical detail; the issue on scope.
 
