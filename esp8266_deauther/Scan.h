@@ -57,6 +57,7 @@ class Scan {
         uint32_t countSelected();
         bool isScanning();
         bool isSniffing();
+        bool hasTimeLimit();
 
         void nextChannel();
         void setChannel(uint8_t newChannel);
