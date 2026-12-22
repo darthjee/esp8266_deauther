@@ -82,12 +82,9 @@ Fields of `scan.json`, in order:
 
 ### Known mismatches
 
-Found by reading the code, not tested on a device. Fixing them is tracked separately (firmware in #40, documentation in #41):
+Found by reading the code, not tested on a device. Fixing them is tracked in #41:
 
 - [settings.md](../../../settings.md) describes a `maxCh` setting, but the firmware does not implement it: channel hopping always goes up to channel 14.
 - [settings.md](../../../settings.md) gives 384 ms as the default `chTime`; the code's default is 200 ms.
 - [serialcommands.md](../../../serialcommands.md) says `-t` and `-c` are in seconds, but a number without a unit is read as milliseconds (`15s` is 15 seconds, `15` is 15 milliseconds).
 - The command index in [serialcommands.md](../../../serialcommands.md) leaves out the `wifi` scan mode.
-- With exactly one known access point, a station scan does not hop channels: it stays on the starting channel even if that access point uses another one.
-- When the station list is full, `Stations::removeOldest()` removes the most recently seen station, not the oldest one.
-- `Scan::getPercentage()` divides by zero when sniffing without a time limit, which the display's scan screen can trigger.

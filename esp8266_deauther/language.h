@@ -339,6 +339,7 @@ const char DSP_STS[] PROGMEM = "STs";
 const char DSP_PKTS[] PROGMEM = "Pkts";
 const char DSP_S[] PROGMEM = "/s";
 const char DSP_SCAN_DONE[] PROGMEM = "Done";
+const char DSP_NO_LIMIT[] PROGMEM  = "No limit";
 
 // ALL MENUS
 const char D_BACK[] PROGMEM = "[BACK]";
