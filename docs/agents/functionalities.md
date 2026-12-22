@@ -35,7 +35,7 @@ Use these functionalities only against networks and devices you own or are autho
 | Functionality | Summary |
 |----------------|---------|
 | [Font helper](functionalities/font-helper.md) | Generates the display fonts from scripts and PBM images. |
-| Development tools | Build the firmware and generate its embedded files. |
+| [Development tools](functionalities/development-tools.md) | Build the firmware and generate its embedded files. |
 
 ## Layout
 
