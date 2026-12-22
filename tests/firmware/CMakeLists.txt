@@ -108,6 +108,9 @@ add_executable(firmware_tests
   simple_list_test.cpp
   clock_test.cpp
   functions_test.cpp
+  names_test.cpp
+  ssids_test.cpp
+  stations_test.cpp
 )
 
 target_link_libraries(firmware_tests PRIVATE firmware GTest::gtest_main)
