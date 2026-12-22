@@ -244,7 +244,7 @@ void Scan::setChannel(uint8_t ch) {
 }
 
 void Scan::nextChannel() {
-    if (accesspoints.count() > 1) {
+    if (accesspoints.count() > 0) {
         uint8_t ch = wifi_channel;
 
         do {
