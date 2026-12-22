@@ -5,8 +5,8 @@
   "description": "ESLint and Jasmine/jsdom specs for the ESP8266 Deauther web interface scripts.",
   "scripts": {
     "lint": "cd ../.. && tests/web_interface/node_modules/.bin/eslint --config tests/web_interface/eslint.config.js tests/web_interface web_interface/js/*.js",
-    "test": "jasmine --config=spec/support/jasmine.json",
-    "coverage": "c8 --all --include '../../web_interface/js/*.js' --reporter=text jasmine --config=spec/support/jasmine.json"
+    "test": "cd ../.. && tests/web_interface/node_modules/.bin/jasmine --config=tests/web_interface/spec/support/jasmine.json",
+    "coverage": "cd ../.. && tests/web_interface/node_modules/.bin/c8 --all --include 'web_interface/js/*.js' --reporter=text tests/web_interface/node_modules/.bin/jasmine --config=tests/web_interface/spec/support/jasmine.json"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

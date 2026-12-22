@@ -22,6 +22,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { pathToFileURL } = require("node:url");
 const { JSDOM } = require("jsdom");
 
 const REPO_ROOT = path.join(__dirname, "..", "..", "..", "..");
@@ -128,7 +129,12 @@ function createXhrStub(commands, overrides) {
 function evalScript(window, scriptName) {
   const scriptPath = path.join(JS_DIR, scriptName);
   const source = fs.readFileSync(scriptPath, "utf8");
-  window.eval(source + "\n//# sourceURL=" + scriptPath);
+
+  // c8 resolves `sourceURL` with Node's `fileURLToPath`, so it must be a
+  // `file://` URL, not a bare absolute path.
+  window.eval(
+    source + "\n//# sourceURL=" + pathToFileURL(scriptPath).href
+  );
 }
 
 /**
@@ -152,6 +158,17 @@ function loadPage(pageFile, scriptNames, options) {
   const commands = [];
 
   window.XMLHttpRequest = createXhrStub(commands, overrides);
+
+  // `site.js` assumes every page has a `#status` element (every real page
+  // except `index.html` and `info.html` has one via the nav bar markup).
+  // jsdom still fires a real, asynchronous `load` event even with
+  // `runScripts: "outside-only"`, which would otherwise throw inside
+  // `site.js`'s own `load` listener on a page missing it.
+  if (!window.document.getElementById("status")) {
+    const status = window.document.createElement("div");
+    status.id = "status";
+    window.document.body.appendChild(status);
+  }
 
   scriptNames.forEach(function (scriptName) {
     evalScript(window, scriptName);
