@@ -1,0 +1,19 @@
+{
+  "name": "web_interface_tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ESLint and Jasmine/jsdom specs for the ESP8266 Deauther web interface scripts.",
+  "scripts": {
+    "lint": "cd ../.. && tests/web_interface/node_modules/.bin/eslint --config tests/web_interface/eslint.config.js tests/web_interface web_interface/js/*.js",
+    "test": "jasmine --config=spec/support/jasmine.json",
+    "coverage": "c8 --all --include '../../web_interface/js/*.js' --reporter=text jasmine --config=spec/support/jasmine.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "c8": "^12.0.0",
+    "eslint": "^9.39.5",
+    "globals": "^17.15.1",
+    "jasmine": "^7.1.0",
+    "jsdom": "^31.3.0"
+  }
+}
