@@ -2,7 +2,7 @@
 
 **Overview:**  
 - [`help`](#help)
-- [`scan [<all/aps/stations>] [-t <time>] [-c <continue-time>] [-ch <channel>]`](#scan)
+- [`scan [<all/aps/stations/wifi>] [-t <time>] [-c <continue-time>] [-ch <channel>]`](#scan)
 - [`show [selected] [<all/aps/stations/names/ssids>]`](#show)
 - [`select [<all/aps/stations/names>] [<id>]`](#select-deselect)
 - [`deselect [<all/aps/stations/names>] [<id>]`](#select-deselect)
@@ -66,8 +66,8 @@ Prints out list with all commands.
   - stations (-st)  
   - wifi (-w)  
 **Mode must be the first parameter!**
-**time** [-t] (optional, default = 15s): How long it should scan for stations (client devices) in seconds.  
-**continue** [-c] (optional): How many seconds until it should scan again.  
+**time** [-t] (optional, default = 15s): How long it should scan for stations (client devices). A plain number is milliseconds, a trailing `s` means seconds, and a trailing `m` or `min` means minutes.  
+**continue** [-c] (optional): How long until it should scan again. Same unit rule as **time**: a plain number is milliseconds, a trailing `s` means seconds, and a trailing `m` or `min` means minutes.  
 **channel** [-ch] (optional): Only scan on a specific channel, instead of going through them all automatically.  
 To scan indefinitely set the time to 0, i.e. `scan stations -t 0`.  
 The difference between mode `stations` and mode `wifi` is that `stations` will only scan on channels that are used by at least one access point.  
