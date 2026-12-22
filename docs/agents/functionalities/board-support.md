@@ -13,11 +13,11 @@ Selects, at build time, which pins and hardware the firmware uses: the LED type 
 `A_config.h` lists 38 board macros resolving into 18 `#if`/`#elif` branches in its `// ========== CONFIGS ========== //` section. Each branch defines the hardware macros for every board macro that selects it. There are two ways to pick a branch, both ending in the same `#elif` chain:
 
 - Uncomment the board's `// #define <BOARD>` in the selection list at the top of `A_config.h` (and comment out `#define DEFAULT_ESP8266`).
-- Leave the file untouched and pass `-D<BOARD>` in `build.extra_flags` against the generic `deauther:esp8266:generic` target. This is what `utils/arduino-cli-compile.py` and CI do.
+- Leave the file untouched and pass `-D<BOARD>` in `build.extra_flags` against the generic `deauther:esp8266:generic` target. This is what `utils/arduino-cli-compile.py` does; CI compiles the same way but directly with `arduino-cli`, not through that script.
 
 `#define DEFAULT_ESP8266` is never commented out in the committed file, so a `-D<BOARD>` build has two board macros defined at once. This is harmless only because the `DEFAULT_ESP8266` branch is the last one in the `#elif` chain, so any other board's branch matches first. A new branch added after it would be dead code.
 
-The `deauther:esp8266` board package itself and its board manager URL live in `arduino-cli.yaml`; see [folder-structure.md](../folder-structure.md). Running the compile script, its output folder and the release binaries are part of the Development tools functionality (not documented yet).
+The `deauther:esp8266` board package itself and its board manager URL live in `arduino-cli.yaml`; see [folder-structure.md](../folder-structure.md). Running the compile script, its output folder and the release binaries are part of the [Development tools](development-tools.md) functionality.
 
 ### The board profiles
 
