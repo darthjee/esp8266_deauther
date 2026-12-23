@@ -82,7 +82,7 @@ Prints out the scan results (access points and stations), the saved device names
   - all (-a)  
   - aps (-ap)  
   - stations (-st)  
-  - names (-b)  
+  - names (-n)  
   - ssids (-ss)  
   
 ## SELECT-DESELECT
@@ -93,9 +93,10 @@ Prints out the scan results (access points and stations), the saved device names
   - all (-a)  
   - aps (-ap)  
   - stations (-st)  
-  - names (-b)  
+  - names (-n)  
   
 **ID** (optional): ID of the AP/station/device you want to select.  
+If the given value isn't numeric, it's matched as text instead of an ID: the SSID (case-insensitive) for access points, the SSID of the connected access point (case-insensitive) for stations, or the exact saved name (case-sensitive) for names.  
 
 ## ADD-SSID
 `add ssid <ssid> [-wpa2] [-cl <clones>] [-f]`  
@@ -119,14 +120,14 @@ Copies SSIDs from selected access points into list.
 `add name <name> -st <id> [-s] [-f]`  
 `add name <name> -m <mac> [-ch <channel>] [-b <bssid>] [-s] [-f]`  
 Saves device with given name and parameters.  
-**name** [-n]: Name you want to give the device (max.16 characters!).  
+**name** [-n]: Name you want to give the device (max. 17 characters!).  
 **ap** [-ap]: Access point you want to save.  
 **station** [-st]: Station you want to save.  
 **mac** [-m]: MAC address of the device.  
 **channel** [-ch] (optional, default = current channel): Channel the device is on.  
 **bssid** [-b] (optional, default = NULL): The MAC address of the access point its connected to.  
 **select** [-s] (optional, default = false): Select the device after adding it.  
-**force** [-f] (optional, default = false): Forces adding name, even if list is full.  
+**force** [-f] (optional, default = false): Forces adding name, even if list is full. If the list is full, the saved name with the lowest MAC address is removed first to make room.  
 
 ## REPLACE NAME
 `replace name <id> [-n <name>] [-m <mac>] [-ch <channel>] [-b <bssid>] [-s]`  
