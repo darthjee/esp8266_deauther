@@ -17,7 +17,6 @@
   - [`webInterface`](#web-interface)
   - [`webSpiffs`](#web-spiffs)
   - [`ledEnabled`](#ledEnabled)
-  - [`maxCh`](#max-ch)
   - [`macAP`](#macap)
   - [`macSt`](#macst)
   - [`chTime`](#ch-time)
@@ -100,12 +99,6 @@ Can lead to longer loading times but it nice if you need to edit the web files r
 `bool ledEnabled = true`  
 Enables the (RGB) LED feature.  
 
-## MAX-CH
-`uint8_t maxCh = 13;`  
-Max channel to scan on.  
-US = 11, EU = 13, Japan = 14.  
-For more information click [here](https://en.wikipedia.org/wiki/List_of_WLAN_channels).  
-
 ## MACAP
 `uint8_t* macAP;`  
 Mac address used for the access point mode.  
@@ -119,7 +112,7 @@ Please note that the mac address will only replace the internal mac address when
 You can set a random mac address with `set macst random`.  
 
 ## CH-TIME
-`uint16_t chTime = 384;`  
+`uint16_t chTime = 200;`  
 Time for scanning one channel before going to the next in milliseconds (only if channel hopping is enabled).  
 
 ## MINDEAUTHS
