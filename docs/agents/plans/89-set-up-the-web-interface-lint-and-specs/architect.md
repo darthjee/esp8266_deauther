@@ -7,7 +7,7 @@ Main plan: [plan.md](plan.md)
 - Calls `web`'s `.claude/scripts/check_web_interface.sh` from the new CI job; depends on nothing inside `tests/web_interface/` beyond that one entry point and the committed `yarn.lock` (for the cache key).
 - Documents `web`'s new `tests/web_interface/` folder once it exists; creates no file inside it.
 
-Spec: [Component tests](../../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 Spec revision: `sha256:a5c697a0c06d0dd354e8fe994dabb72f49090757cbbf3b9cecf89fac265caba4`
 The spec wins on technical detail; the issue on scope.
 

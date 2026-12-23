@@ -7,7 +7,7 @@ Main plan: [plan.md](plan.md)
 - `.claude/scripts/check_web_interface.sh` is the single entry point `architect`'s CI job calls; its name and location are fixed, its internals are entirely `web`'s.
 - `tests/web_interface/yarn.lock` must exist and be committed before `architect` wires the CI cache key to it.
 
-Spec: [Component tests](../../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 Spec revision: `sha256:a5c697a0c06d0dd354e8fe994dabb72f49090757cbbf3b9cecf89fac265caba4`
 The spec wins on technical detail; the issue on scope.
 

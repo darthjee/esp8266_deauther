@@ -6,7 +6,7 @@ Issue: [89-set-up-the-web-interface-lint-and-specs.md](../../issues/89-set-up-th
 
 Sets up the whole `tests/web_interface/` toolchain — ESLint 9, a Jasmine/jsdom harness, and `c8` coverage — replacing the `web_interface_checks` CircleCI placeholder, and uses it to cover `site.js` and the `.lang` file check. `web` owns the new test suite itself; `architect` wires the new CI job and updates the shared docs (`contributing.md`, `folder-structure.md`) and the `web` agent's own scope, since those are root-level/shared files.
 
-Spec: [Component tests](../../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 Spec revision: `sha256:a5c697a0c06d0dd354e8fe994dabb72f49090757cbbf3b9cecf89fac265caba4`
 The spec wins on technical detail; the issue on scope.
 
