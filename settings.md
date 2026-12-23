@@ -53,7 +53,7 @@ Default WiFi channel that is used when starting.
 Hides the access point that is used for the web interface (if enabled).   
 
 ## CAPTIVEPORTAL
-`bool captivePortal = true;`  
+`bool captivePortal = false;`  
 Enables captive portal for access point (if enabled).  
 
 ## LANG
@@ -87,7 +87,7 @@ Enables serial interface.
 Enables echo for each incoming message over serial.  
 
 ## WEB-INTERFACE
-`bool webInterface = false;`  
+`bool webInterface = true;`  
 Enables web interface.  
 
 ## WEB-SPIFFS
