@@ -552,7 +552,15 @@ void CLI::runCommand(String input) {
     // ===== RANDOM ===== //
     // enable random <interval>
     else if (eqlsCMD(0, CLI_ENABLE) && eqlsCMD(1, CLI_RANDOM) && (list->size() == 3)) {
-        ssids.enableRandom(getTime(list->get(2)));
+        String interval = list->get(2);
+        int    value    = interval.toInt();
+
+        if (value < 0) value = -value;
+
+        if (interval.substring(interval.length() - 3).equalsIgnoreCase(str(STR_MIN)) ||
+            (interval.charAt(interval.length() - 1) == M)) value *= 60;
+
+        ssids.enableRandom(value);
     }
 
     // disable random
