@@ -8,10 +8,12 @@
 - [`deselect [<all/aps/stations/names>] [<id>]`](#select-deselect)
 - [`add ssid <ssid> [-wpa2] [-cl <clones>] [-f]`](#add-ssid)
 - [`add ssid -ap <id> [-cl <clones>] [-f]`](#add-ssid)
+- [`add ssid -s [-f]`](#add-ssid)
 - [`add name <name> [-ap <id>] [-s] [-f]`](#add-name)
 - [`add name <name> [-st <id>] [-s] [-f]`](#add-name)
 - [`add name <name> [-m <mac>] [-ch <channel>] [-b <bssid>] [-s] [-f]`](#add-name)
 - [`replace name <id> [-n <name>] [-m <mac>] [-ch <channel>] [-b <bssid>] [-s]`](#replace-name)
+- [`replace ssid <id> [-n <name>] [-wpa2]`](#replace-ssid)
 - [`set name <id> <newname>`](#set-name)
 - [`enable random <interval>`](#random)
 - [`disable random`](#random)
@@ -103,17 +105,17 @@ If the given value isn't numeric, it's matched as text instead of an ID: the SSI
 Adds SSID with given parameters to list.  
 **ssid**: The SSID you want to add to the list.  
 **-wpa2** (optional, default = false): If the SSID you add should be an open or WPA2 encrypted network.  
-**clones** [-cl] (optional, default = 0): How many SSIDs you want to add with that name.  
-**force** [-f] (optional, default = false): Forces adding of ssid, even if list is full.  
+**clones** [-cl] (optional, default = 1): How many SSIDs you want to add with that name.  
+**force** [-f] (optional, default = false): Forces adding of ssid, even if the list is full: the oldest entries are removed to make room.  
 
 `add ssid -ap <id> [-cl <clones>] [-f]`  
 Copies SSID from scanned access point and adds it to the list.  
-**clones** [-cl] (optional, default = 0): How many SSIDs you want to add with that name.  
-**force** [-f] (optional, default = false): Forces adding of ssid, even if list is full.  
+**clones** [-cl] (optional, default = 1): How many SSIDs you want to add with that name.  
+**force** [-f] (optional, default = false): Forces adding of ssid, even if the list is full: the oldest entries are removed to make room.  
 
 `add ssid -s [-f]`  
 Copies SSIDs from selected access points into list.  
-**force** [-f] (optional, default = false): Forces adding of ssid, overwrites old SSIDs.  
+**force** [-f] (optional, default = false): Forces adding of ssid, even if the list is full: the oldest entries are removed to make room.  
 
 ## ADD-NAME
 `add name <name> -ap <id> [-s] [-f]`  
@@ -132,6 +134,12 @@ Saves device with given name and parameters.
 ## REPLACE NAME
 `replace name <id> [-n <name>] [-m <mac>] [-ch <channel>] [-b <bssid>] [-s]`  
 Removes name with given ID and creates a new one with the given parameters.  
+
+## REPLACE SSID
+`replace ssid <id> [-n <name>] [-wpa2]`  
+Replaces the SSID with the given ID, keeping any parameter not given.  
+**name** [-n] (optional, default = current name): New name for the SSID.  
+**wpa2** (optional, default = false): Whether the new SSID should be WPA2 encrypted. Not passing it resets the SSID to open, even if it was WPA2 before.  
 
 ## SET-NAME
 `set name <id> <newname>`  
