@@ -422,7 +422,7 @@ void CLI::runCommand(String input) {
 
             if (eqlsCMD(2, CLI_AP)) {
                 ssid = accesspoints.getSSID(list->get(3).toInt());
-                wpa2 = accesspoints.getEncStr(list->get(3).toInt()) != " - ";
+                wpa2 = accesspoints.getEnc(list->get(3).toInt()) != ENC_TYPE_NONE;
                 i    = 4;
             }
 
