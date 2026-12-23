@@ -7,4 +7,4 @@ set -x
 
 pip install -r tests/utils/requirements.txt
 
-pytest -c tests/utils/pytest.ini --cov=webConverter --cov-report=term
+pytest -c tests/utils/pytest.ini --cov=webConverter --cov=update_manuf --cov-report=term
