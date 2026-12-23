@@ -228,6 +228,27 @@ TEST(SSIDsRandomModeTest, DisableRandomClearsTheList) {
   EXPECT_EQ(ssids.count(), 0);
 }
 
+// SSIDs::load() must read the "random" key it already writes and restore it
+// into randomMode, so random mode survives a save/load round trip.
+TEST(SSIDsRandomModeTest, LoadRestoresRandomMode) {
+  LITTLEFS_MOCK_DECLARE(64, 8, 512, "");
+  ASSERT_TRUE(LittleFS.begin());
+
+  SSIDs ssids;
+
+  currentTime = 0;
+  ssids.enableRandom(2000);
+  ssids.save(true);
+
+  SSIDs reloaded;
+
+  reloaded.load();
+
+  EXPECT_TRUE(reloaded.getRandom());
+
+  LittleFS.end();
+}
+
 // ===== cloning access points ===== //
 
 TEST(SSIDsCloneSelectedTest, ClonesOnlySelectedAccessPoints) {
@@ -269,6 +290,33 @@ TEST(SSIDsCloneSelectedTest, ClonesOnlySelectedAccessPoints) {
   resetAccesspoints();
 }
 
+// cloneSelected() must pass accesspoints.getEnc(i) != ENC_TYPE_NONE as the
+// wpa2 flag, not != 0 (ENC_TYPE_NONE is 7, not 0), so an open network is not
+// misclassified as WPA2.
+TEST(SSIDsCloneSelectedTest, CloneSelectedDoesNotMarkAnOpenNetworkAsWpa2) {
+  resetAccesspoints();
+
+  WiFi.networks.clear();
+
+  FakeNetwork open;
+
+  open.ssid = "OpenNet";
+  open.encryption = ENC_TYPE_NONE;
+  WiFi.networks.push_back(open);
+
+  accesspoints.add(0, false);
+  accesspoints.select(0);
+
+  SSIDs ssids;
+
+  ssids.cloneSelected(false);
+
+  ASSERT_EQ(ssids.count(), SSID_LIST_SIZE);
+  EXPECT_FALSE(ssids.getWPA2(0));
+
+  resetAccesspoints();
+}
+
 // ===== save and load ===== //
 
 TEST(SSIDsPersistenceTest, SaveAndLoadRoundTripTheList) {
@@ -292,59 +340,4 @@ TEST(SSIDsPersistenceTest, SaveAndLoadRoundTripTheList) {
   EXPECT_TRUE(reloaded.getWPA2(1));
 
   LittleFS.end();
-}
-
-// ===== #46 pending rows ===== //
-
-// SSIDs::load() parses the saved "random" key but never assigns it back to
-// randomMode, so getRandom() is always false after a load, regardless of
-// what was saved. Written for the correct behavior.
-TEST(SSIDsPendingTest, LoadRestoresRandomMode) {
-  GTEST_SKIP() << "Known bug #46";
-
-  LITTLEFS_MOCK_DECLARE(64, 8, 512, "");
-  ASSERT_TRUE(LittleFS.begin());
-
-  SSIDs ssids;
-
-  currentTime = 0;
-  ssids.enableRandom(2000);
-  ssids.save(true);
-
-  SSIDs reloaded;
-
-  reloaded.load();
-
-  EXPECT_TRUE(reloaded.getRandom());
-
-  LittleFS.end();
-}
-
-// SSIDs::cloneSelected() passes accesspoints.getEnc(i) != 0 as the wpa2
-// flag; ENC_TYPE_NONE is 7 (not 0), so an open network is misclassified as
-// WPA2. Written for the correct behavior.
-TEST(SSIDsPendingTest, CloneSelectedDoesNotMarkAnOpenNetworkAsWpa2) {
-  GTEST_SKIP() << "Known bug #46";
-
-  resetAccesspoints();
-
-  WiFi.networks.clear();
-
-  FakeNetwork open;
-
-  open.ssid = "OpenNet";
-  open.encryption = ENC_TYPE_NONE;
-  WiFi.networks.push_back(open);
-
-  accesspoints.add(0, false);
-  accesspoints.select(0);
-
-  SSIDs ssids;
-
-  ssids.cloneSelected(false);
-
-  ASSERT_EQ(ssids.count(), SSID_LIST_SIZE);
-  EXPECT_FALSE(ssids.getWPA2(0));
-
-  resetAccesspoints();
 }
