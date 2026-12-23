@@ -36,7 +36,7 @@ void Clock::run() { /* ... */ }
 
 ### CI Checks
 
-CircleCI runs a `test` workflow on every branch and tag. Its `font_helper_tests` and `font_helper_checks` jobs run the font helper's real checks (RSpec, then RuboCop); its `firmware_build` job compiles the firmware and the reset sketch with `arduino-cli`; its `firmware_tests` job builds and runs the firmware's GoogleTest suite; its `web_interface_checks` job is still a placeholder that always passes — `tests/web_interface/` now has real local checks (`.claude/scripts/check_web_interface.sh`), but the CI job has not been wired to call it yet. Run the checks for the folders you changed locally:
+CircleCI runs a `test` workflow on every branch and tag. Its `font_helper_tests` and `font_helper_checks` jobs run the font helper's real checks (RSpec, then RuboCop); its `firmware_build` job compiles the firmware and the reset sketch with `arduino-cli`; its `firmware_tests` job builds and runs the firmware's GoogleTest suite; its `web_interface_checks` job lints and tests the web interface's served scripts and `.lang` files (`.claude/scripts/check_web_interface.sh`). Run the checks for the folders you changed locally:
 
 | Modified folder | Command |
 | --- | --- |
