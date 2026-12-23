@@ -66,11 +66,8 @@ From `SSIDs.h` and `SSIDs.cpp`:
 
 ### Known mismatches
 
-Found by reading the code, not tested on a device. Fixing them is tracked in [#46](https://github.com/darthjee/esp8266_deauther/issues/46) (firmware) and [#47](https://github.com/darthjee/esp8266_deauther/issues/47) (`serialcommands.md`):
+Found by reading the code, not tested on a device. Fixing them is tracked in [#47](https://github.com/darthjee/esp8266_deauther/issues/47) (`serialcommands.md`):
 
-- `add ssid -ap <id>` and `add ssid -s`/`CLONE APs` always mark the copied SSID as WPA2, regardless of the source access point's actual encryption ([#46](https://github.com/darthjee/esp8266_deauther/issues/46)).
-- Random mode is not restored after a reload: the `random` flag is saved to `/ssids.json` but never read back ([#46](https://github.com/darthjee/esp8266_deauther/issues/46)).
-- `enable random <interval>` treats a bare number as seconds correctly, but an `s` or `m`/`min` suffix multiplies the interval by 1000 or 60000 instead of converting it, so `enable random 10s` runs far slower than intended ([#46](https://github.com/darthjee/esp8266_deauther/issues/46)).
 - [serialcommands.md](../../../serialcommands.md) documents the `-cl`/`clones` default as `0`; the code defaults to `1` ([#47](https://github.com/darthjee/esp8266_deauther/issues/47)).
 - [serialcommands.md](../../../serialcommands.md) says `add ssid -s -f` "overwrites old SSIDs"; the code removes only the oldest entries to make room ([#47](https://github.com/darthjee/esp8266_deauther/issues/47)).
 - `replace ssid` is not documented in [serialcommands.md](../../../serialcommands.md) at all ([#47](https://github.com/darthjee/esp8266_deauther/issues/47)).
