@@ -10,4 +10,7 @@ require 'font_helper'
 case ARGV.first
 when 'script'
   FontHelper::Script.new(ARGV.second).run
+else
+  warn 'Usage: ruby font_helper.rb script <path>'
+  exit 1
 end

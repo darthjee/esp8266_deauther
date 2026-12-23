@@ -24,15 +24,20 @@ Paths written inside a `script.yml` (such as `fonts/crypt/output.txt`) are resol
 
 Behind both, `docker-compose run font_helper` runs `ruby font_helper.rb script <path>` (or `/bin/bash` for `dev`) in a container built from `utils/font_helper/Dockerfile`, with `utils/font_helper/` mounted at `/home/app/app`, so everything the Ruby process reads and writes lands back on the host.
 
-Today's help text (`./font_helper.sh` with no arguments, or `./font_helper.sh help`) reads:
+`./font_helper.sh help`, or `./font_helper.sh` with no argument, prints the usage and exits 0:
 
 ```text
 Helper to generate font arrays
 
-Usage: font_helper.sh read [filename]
+Usage: ./font_helper.sh <command>
+
+Commands:
+  dev            Open a shell inside the container
+  script <path>  Run a font script, such as fonts/<name>/script.yml
+  help           Show this help
 ```
 
-This advertises a `read` command that does not exist — `font_helper.sh`'s own dispatch only implements `dev`, `script` and `help`. See [#101](https://github.com/darthjee/esp8266_deauther/issues/101).
+An unknown command prints `Unknown command: <command>` and the usage to stderr and exits 1. `script` without a path prints an error and the usage to stderr and exits 1, without starting a container. Otherwise, `dev` and `script` exit with the code of `docker-compose`, so a failing script run is not hidden. Run directly inside the container, `ruby font_helper.rb` likewise prints its own usage to stderr and exits 1 for anything other than `script`.
 
 ### The script format
 
@@ -240,5 +245,4 @@ The five folders under `utils/font_helper/fonts/` show two shapes of the pipelin
 
 - There is no automation installing a generated font into `OLEDDisplayFonts.h`, and nothing checks that the header still matches the script that produced it, so a font edited directly in the header can drift from `utils/font_helper/fonts/` silently. See [#103](https://github.com/darthjee/esp8266_deauther/issues/103).
 - Docker is required; there is no documented way to run the tool with a host Ruby install.
-- `font_helper.sh`'s help text advertises a `read` command that does not exist. See [#101](https://github.com/darthjee/esp8266_deauther/issues/101).
 - `FlipHorizontally` is the only one of the 13 commands with no spec under `utils/font_helper/spec/font_helper/command/`.
