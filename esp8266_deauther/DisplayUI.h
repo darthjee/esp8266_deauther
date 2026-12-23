@@ -137,6 +137,11 @@ class DisplayUI {
         void update(bool force = false);
         void on();
         void off();
+        bool isOff();
+
+#ifdef DEBUG_DISPLAY
+        void showDebugMessage(String message);
+#endif
 
     private:
         DISPLAY_MODE mode = DISPLAY_MODE::MENU;
@@ -212,10 +217,6 @@ class DisplayUI {
         uint32_t clockTime = 0;
 
         void setClockMode(CLOCK_MODE mode);
-
-#ifdef DEBUG_DISPLAY
-        void showDebugMessage(String message);
-#endif
 
 #ifdef RTC_DS3231
         DS3231 clock;

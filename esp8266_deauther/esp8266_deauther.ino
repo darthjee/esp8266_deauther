@@ -31,6 +31,7 @@ extern "C" {
 #include "CLI.h"
 #include "DisplayUI.h"
 #include "A_config.h"
+#include "PowerController.h"
 
 #include "led.h"
 
@@ -43,6 +44,7 @@ Scan   scan;
 Attack attack;
 CLI    cli;
 DisplayUI displayUI;
+PowerController powerController;
 
 simplebutton::Button* resetButton;
 
@@ -117,6 +119,8 @@ void setup() {
         displayUI.setMode(DISPLAY_MODE::INTRO);
     }
 
+    powerController.setup();
+
     // load everything else
     names.load();
     ssids.load();
@@ -153,13 +157,14 @@ void setup() {
 void loop() {
     currentTime = millis();
 
-    led::update();   // update LED color
+    led::update(displayUI.isOff());   // update LED color
     wifi::update();  // manage access point
     attack.update(); // run attacks
     displayUI.update();
     cli.update();    // read and run serial input
     scan.update();   // run scan
     ssids.update();  // run random mode, if enabled
+    powerController.check(&displayUI);
 
     // auto-save
     if (settings::getAutosaveSettings().enabled
