@@ -27,10 +27,11 @@ from .css_minifier import css_minify
 from .html_minifier import html_minify
 from .js_minifier import js_minify
 
-from anglerfish import (check_encoding, check_folder, make_logger,
-                        make_post_exec_msg, set_process_name,
-                        set_single_instance, walk2list, beep,
-                        set_terminal_title)
+# anglerfish removed: the converter only calls process_single_html_file,
+# process_single_css_file and process_single_js_file, which use nothing
+# but the standard library's logging. anglerfish is used only by
+# process_multiple_files() (one check_folder() call) and by this module's
+# own CLI below, neither of which the converter reaches.
 
 
 __version__ = '2.5.0'

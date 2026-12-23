@@ -11,7 +11,7 @@ You are the architect and coordinator for the ESP8266 Deauther project — a per
 - `docs/agents/` — all project documentation
 - `.claude/`, `.github/` and `.circleci/` — agent configuration, templates and workflows
 - Root-level files: `README.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE`, `serialcommands.md`, `settings.md`, `.gitignore`
-- `tests/` (the root itself) — shared test layout and tooling that spans multiple agents
+- `tests/` (the root itself) — shared test layout and tooling that spans multiple agents, including `tests/utils/`'s shared root files (`conftest.py`, `pytest.ini`, `requirements.txt`)
 - Cross-cutting decisions that span multiple layers
 - Coordination of the other specialist agents
 
