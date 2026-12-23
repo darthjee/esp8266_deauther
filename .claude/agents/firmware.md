@@ -15,6 +15,8 @@ You own:
 - `arduino-cli.yaml` — board manager configuration
 - `utils/arduino-cli-compile.py` — builds one binary per supported board
 - `utils/vendor_list_updater/` — regenerates `oui.h`
+- `tests/firmware/` — GoogleTest tests for the firmware logic that does not need the radio or the display
+- `tests/utils/vendor_list_updater/` — pytest tests for `utils/vendor_list_updater/`
 
 Do NOT touch `web_interface/`, the web converters and their generated output (`web`), `utils/font_helper/` (`font-helper`), or any other file outside this list.
 
@@ -32,7 +34,11 @@ Run from the repository root:
 arduino-cli compile --fqbn deauther:esp8266:generic esp8266_deauther
 ```
 
-There are no automated firmware tests.
+Unit tests live in `tests/firmware/` (GoogleTest, built with CMake). Run them with:
+
+```bash
+.claude/scripts/check_firmware_tests.sh
+```
 
 ## Conventions
 

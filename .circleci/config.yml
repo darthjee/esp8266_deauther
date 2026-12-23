@@ -15,15 +15,13 @@ workflows:
           step_name: RuboCop
           script: rubocop source spec
           filters: *all_tags
-      # Placeholder: to be replaced by a build with arduino-cli.
-      - placeholder:
-          name: firmware_build
-          component: firmware
+      - firmware_build:
           filters: *all_tags
-      # Placeholder: to be replaced by a check that webfiles.h is up to date and a JavaScript lint.
-      - placeholder:
-          name: web_interface_checks
-          component: web interface
+      - firmware_tests:
+          filters: *all_tags
+      - web_interface_checks:
+          filters: *all_tags
+      - utils_tests:
           filters: *all_tags
 jobs:
   # Runs one of the font helper's checks (utils/font_helper).
@@ -45,6 +43,102 @@ jobs:
       - run:
           name: << parameters.step_name >>
           command: bundle exec << parameters.script >>
+
+  # Compiles the firmware (esp8266_deauther) and the reset sketch (Reset_Sketch)
+  # with arduino-cli. See docs/agents/specs/component-tests/firmware-build.md.
+  firmware_build:
+    docker:
+      - image: cimg/base:2026.11
+    steps:
+      - checkout
+      - run:
+          name: Install arduino-cli 1.6.1
+          command: |
+            curl -fsSL -o /tmp/arduino-cli.tar.gz https://downloads.arduino.cc/arduino-cli/arduino-cli_1.6.1_Linux_64bit.tar.gz
+            echo "dfc19ec8da960ac5ab8b527a8964ce1ba9252b29bf025971c496efc3294f24c4  /tmp/arduino-cli.tar.gz" | sha256sum -c -
+            sudo tar -xzf /tmp/arduino-cli.tar.gz -C /usr/local/bin arduino-cli
+      - restore_cache:
+          keys:
+            - arduino15-packages-arduino-cli-1.6.1-deauther-esp8266-2.7.5
+      - run:
+          name: Install the deauther:esp8266 2.7.5 board package
+          command: |
+            arduino-cli core update-index --config-file arduino-cli.yaml
+            arduino-cli core install deauther:esp8266@2.7.5 --config-file arduino-cli.yaml
+      - save_cache:
+          key: arduino15-packages-arduino-cli-1.6.1-deauther-esp8266-2.7.5
+          paths:
+            - ~/.arduino15/packages
+      - run:
+          name: Compile the firmware and the reset sketch
+          command: .claude/scripts/check_firmware.sh
+
+  # Builds and runs the firmware's GoogleTest suite (tests/firmware).
+  # See docs/agents/specs/component-tests/firmware-unit-tests.md.
+  firmware_tests:
+    docker:
+      - image: cimg/base:2026.11
+    steps:
+      - checkout
+      - run:
+          name: Install gcovr
+          command: |
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends gcovr
+      - restore_cache:
+          keys:
+            - firmware-tests-deps-googletest-1.18.0-deauther-esp8266-2.7.5
+      - run:
+          name: Build and run the firmware tests
+          command: .claude/scripts/check_firmware_tests.sh
+      - save_cache:
+          key: firmware-tests-deps-googletest-1.18.0-deauther-esp8266-2.7.5
+          paths:
+            - tests/firmware/build/_deps
+
+  # Lints and tests the web interface's served scripts and .lang files with
+  # ESLint, Jasmine/jsdom and c8 (tests/web_interface).
+  # See docs/agents/specs/component-tests/web-interface.md#ci-job.
+  web_interface_checks:
+    docker:
+      - image: darthjee/circleci_node:0.3.0
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - web-interface-tests-deps-{{ checksum "tests/web_interface/yarn.lock" }}
+      - run:
+          name: Install dependencies
+          command: yarn --cwd tests/web_interface install --frozen-lockfile
+      - save_cache:
+          key: web-interface-tests-deps-{{ checksum "tests/web_interface/yarn.lock" }}
+          paths:
+            - tests/web_interface/node_modules
+      - run:
+          name: Lint and run the web interface specs
+          command: .claude/scripts/check_web_interface.sh
+
+  # Tests the Python utilities (utils/web_converter, utils/vendor_list_updater)
+  # with pytest (tests/utils).
+  # See docs/agents/specs/component-tests/python-utilities.md#ci-job.
+  utils_tests:
+    docker:
+      - image: darthjee/circleci_python:0.2.0
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - utils-tests-deps-{{ checksum "tests/utils/requirements.txt" }}
+      - run:
+          name: Install dependencies
+          command: pip install -r tests/utils/requirements.txt
+      - save_cache:
+          key: utils-tests-deps-{{ checksum "tests/utils/requirements.txt" }}
+          paths:
+            - ~/.cache/pip
+      - run:
+          name: Run the Python utilities tests
+          command: .claude/scripts/check_utils.sh
 
   # Always passes. Reserves the job name of a component that has no checks yet.
   placeholder:

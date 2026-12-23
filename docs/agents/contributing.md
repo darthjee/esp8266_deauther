@@ -36,12 +36,15 @@ void Clock::run() { /* ... */ }
 
 ### CI Checks
 
-CircleCI runs a `test` workflow on every branch and tag. Its `font_helper_tests` and `font_helper_checks` jobs run the font helper's real checks (RSpec, then RuboCop); its `firmware_build` and `web_interface_checks` jobs are placeholders that always pass, since the firmware and the web interface have no automated checks yet. Run the checks for the folders you changed locally:
+CircleCI runs a `test` workflow on every branch and tag. Its `font_helper_tests` and `font_helper_checks` jobs run the font helper's real checks (RSpec, then RuboCop); its `firmware_build` job compiles the firmware and the reset sketch with `arduino-cli`; its `firmware_tests` job builds and runs the firmware's GoogleTest suite; its `web_interface_checks` job lints and tests the web interface's served scripts and `.lang` files (`.claude/scripts/check_web_interface.sh`); its `utils_tests` job tests the Python utilities (the web converter and the vendor list updater) with pytest (`.claude/scripts/check_utils.sh`). Run the checks for the folders you changed locally:
 
 | Modified folder | Command |
 | --- | --- |
-| `esp8266_deauther/`, `Reset_Sketch/` | `.claude/scripts/check_firmware.sh` (needs `arduino-cli` and the `deauther:esp8266` package) |
-| `web_interface/` | No automated checks. Run the web converter, then `.claude/scripts/check_firmware.sh` |
+| `esp8266_deauther/`, `Reset_Sketch/` | `.claude/scripts/check_firmware.sh` (needs `arduino-cli` 1.6.1 and the `deauther:esp8266` 2.7.5 package, matching what CI installs) and `.claude/scripts/check_firmware_tests.sh` (needs CMake 3.20 and a C++17 compiler; `gcovr` optional), since firmware changes can break the tests |
+| `tests/firmware/` | `.claude/scripts/check_firmware_tests.sh` (needs CMake 3.20 and a C++17 compiler; `gcovr` optional) |
+| `web_interface/` | `.claude/scripts/check_web_interface.sh` (needs Yarn, with `tests/web_interface/node_modules/` installed via `yarn install --frozen-lockfile` from `tests/web_interface/`). Also run the web converter, then `.claude/scripts/check_firmware.sh`, since the generated web files must stay up to date |
+| `tests/web_interface/` | `.claude/scripts/check_web_interface.sh` (needs Yarn, with `tests/web_interface/node_modules/` installed via `yarn install --frozen-lockfile` from `tests/web_interface/`) |
+| `utils/web_converter/`, `utils/vendor_list_updater/`, `tests/utils/` | `.claude/scripts/check_utils.sh` (installs `tests/utils/requirements.txt` itself; no separate setup needed) |
 | `utils/font_helper/` | `.claude/scripts/check_font-helper.sh` (needs Docker) |
 | `.circleci/` | `circleci config validate` |
 

@@ -53,6 +53,8 @@ version = sys.argv[1]
 folder = f"../build_{version}"
 os.system(f"mkdir {folder}")
 
+failed_boards = []
+
 for board in boards:
     print(f"Compiling {board}...", flush=True)
 
@@ -64,11 +66,21 @@ for board in boards:
     command = f"arduino-cli compile --fqbn deauther:esp8266:generic --build-property \"build.extra_flags=-DESP8266 -D{board}\" --output-dir {folder}"
     process = subprocess.Popen(command, shell=True, stdout=subprocess.PIPE)
     process.wait()
+
+    if process.returncode != 0:
+        print(f"FAILED (exit {process.returncode})")
+        failed_boards.append(board)
+        continue
+
     os.system(
         f"mv {folder}/esp8266_deauther.ino.bin {folder}/esp8266_deauther_{version}_{board}.bin")
     print(f"OK")
 
 os.system(f"rm {folder}/esp8266_deauther.ino.elf")
 os.system(f"rm {folder}/esp8266_deauther.ino.map")
+
+if failed_boards:
+    print(f"Failed boards: {', '.join(failed_boards)}")
+    sys.exit(1)
 
 print("Finished :)")

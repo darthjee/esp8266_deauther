@@ -795,7 +795,8 @@ void DisplayUI::drawLoadingScan() {
     String percentage;
 
     if (scan.isScanning()) {
-        percentage = String(scan.getPercentage()) + '%';
+        if (scan.hasTimeLimit()) percentage = String(scan.getPercentage()) + '%';
+        else percentage = str(DSP_NO_LIMIT);
     } else {
         percentage = str(DSP_SCAN_DONE);
     }

@@ -2,249 +2,273 @@
 # -*- coding: utf-8 -*-
 # Created by: xdavidhu
 
-import os
-import gzip
+"""Converts web_interface/ into esp8266_deauther/data/web/ and webfiles.h."""
+
 import argparse
 import binascii
-from pathlib import Path, PurePath
-try:
-    from css_html_js_minify.minify import process_single_html_file, process_single_js_file, process_single_css_file
-except ModuleNotFoundError:
-    print("\n[!] Requirements are not satisfied. Please install the 'anglerfish' package by running 'sudo python3 -m pip install anglerfish'.\n")
-    exit()
+import gzip
+import shutil
+import sys
+from pathlib import Path
 
-parser = argparse.ArgumentParser(usage="webConverter.py --repopath [path-to-repo]")
-parser.add_argument("--repopath", type=str,
-                    help='Path to the repo, if not set make sure to run the script from [repo]/utils/web_converter_python/ directory')
 
-print("\nwebConverter for the deauther2.0 by @xdavidhu\n")
+def load_minifiers():
+    """Import the vendored minifier's per-file functions.
 
-args = parser.parse_args()
-if args.repopath != None:
-    parent = args.repopath
-    print("[+] Using manual path '" + args.repopath + "'\n")
-else:
-    p = Path.cwd()
-    parent = p.parent.parent
-license_file_path = str(os.path.join(str(parent), "LICENSE"))
-q = PurePath('esp8266_deauther')
-arduino_file_path = str(os.path.join(str(parent / q), "webfiles.h"))
-datadir = parent / q
-q = PurePath('web_interface')
-dir = parent / q
-q = PurePath('data')
-datadir = datadir / q
-if not os.path.exists(str(datadir)):
-    os.mkdir(str(datadir))
-q = PurePath('web')
-compressed = datadir / q
-if not os.path.exists(str(compressed)):
-    os.mkdir(str(compressed))
+    Returns a dict mapping each source suffix to its matching
+    process_single_*_file function from the vendored css_html_js_minify
+    package.
 
-html_files = []
-css_files = []
-js_files = []
-lang_files = []
-progmem_definitions = ""
-copy_files_function = ""
-webserver_events = ""
-load_lang = ""
+    Raises SystemExit when the vendored package cannot be imported.
+    """
+    try:
+        from css_html_js_minify.minify import (
+            process_single_css_file,
+            process_single_html_file,
+            process_single_js_file,
+        )
+    except ModuleNotFoundError:
+        raise SystemExit(
+            "\n[!] Requirements are not satisfied. Please install the "
+            "'anglerfish' package by running "
+            "'sudo python3 -m pip install anglerfish'.\n"
+        )
+    return {
+        ".html": process_single_html_file,
+        ".css": process_single_css_file,
+        ".js": process_single_js_file,
+    }
 
-filelist = Path(dir).glob('**/*')
-for x in filelist:
-    if x.is_file():
-        if x.parts[-2] == "compressed" or x.parts[-3] == "compressed":
+
+def collect_sources(web_dir):
+    """Collect web_dir's source files, grouped and sorted by suffix.
+
+    Walks web_dir recursively, skipping the "compressed" output folder,
+    and keeps only .html/.css/.js/.lang files (today's behavior). Returns
+    a dict with "html", "css", "js" and "lang" keys, each a sorted list of
+    Path objects, so run order no longer depends on directory order.
+    """
+    suffix_to_group = {".html": "html", ".css": "css", ".js": "js", ".lang": "lang"}
+    groups = {"html": [], "css": [], "js": [], "lang": []}
+
+    for path in Path(web_dir).glob("**/*"):
+        if not path.is_file():
             continue
-        if x.suffix == ".html":
-            html_files.append(x)
-        elif x.suffix == ".css":
-            css_files.append(x)
-        elif x.suffix == ".js":
-            js_files.append(x)
-        elif x.suffix == ".lang":
-            lang_files.append(x)
+        if path.parts[-2] == "compressed" or path.parts[-3] == "compressed":
+            continue
+        group = suffix_to_group.get(path.suffix)
+        if group is not None:
+            groups[group].append(path)
 
-for file in html_files:
-    base_file = os.path.basename(str(file))
-    original_file = str(file)
-    new_file = str(os.path.join(str(compressed), str(base_file)))
-    print("[+] Minifying " + base_file + "...")
-    process_single_html_file(original_file, output_path=new_file)
-    print("[+] Compressing " + base_file + "...")
-    f_in = open(new_file, encoding='UTF-8')
-    content = f_in.read()
-    f_in.close()
-    os.remove(new_file)
-    with gzip.GzipFile(new_file + ".gz", mode='w') as fo:
-        fo.write(content.encode("UTF-8"))
-    f_in = open(new_file + ".gz", 'rb')
-    content = f_in.read()
-    f_in.close()
-    array_name = base_file.replace(".", "")
-    hex_formatted_content = ""
-    hex_content = binascii.hexlify(content)
-    hex_content = hex_content.decode("UTF-8")
-    hex_content = [hex_content[i:i+2] for i in range(0, len(hex_content), 2)]
-    for char in hex_content:
-        hex_formatted_content += "0x" + char + ", "
-    hex_formatted_content = hex_formatted_content[:-2]
-    progmem_definitions += "const char " + array_name + "[] PROGMEM = {" + hex_formatted_content + "};\n"
-    copy_files_function += '  if(!LittleFS.exists("/web/' + base_file + '.gz") || force) progmemToSpiffs(' + array_name + ', sizeof(' + array_name + '), "/web/' + base_file + '.gz");\n'
-    webserver_events += 'server.on("/' + base_file + '", HTTP_GET, [](){\n  sendProgmem(' + array_name + ', sizeof(' + array_name + '), W_HTML);\n});\n'
+    return {name: sorted(files) for name, files in groups.items()}
 
-for file in css_files:
-    base_file = os.path.basename(str(file))
-    original_file = str(file)
-    new_file = str(os.path.join(str(compressed), str(base_file)))
-    print("[+] Minifying " + base_file + "...")
-    process_single_css_file(original_file, output_path=new_file)
-    print("[+] Compressing " + base_file + "...")
-    f_in = open(new_file, encoding='UTF-8')
-    content = f_in.read()
-    f_in.close()
-    os.remove(new_file)
-    with gzip.GzipFile(new_file + ".gz", mode='w') as fo:
-        fo.write(content.encode("UTF-8"))
-    f_in = open(new_file + ".gz", 'rb')
-    content = f_in.read()
-    f_in.close()
-    array_name = base_file.replace(".", "")
-    hex_formatted_content = ""
-    hex_content = binascii.hexlify(content)
-    hex_content = hex_content.decode("UTF-8")
-    hex_content = [hex_content[i:i+2] for i in range(0, len(hex_content), 2)]
-    for char in hex_content:
-        hex_formatted_content += "0x" + char + ", "
-    hex_formatted_content = hex_formatted_content[:-2]
-    progmem_definitions += "const char " + array_name + "[] PROGMEM = {" + hex_formatted_content + "};\n"
-    copy_files_function += '  if(!LittleFS.exists("/web/' + base_file + '.gz") || force) progmemToSpiffs(' + array_name + ', sizeof(' + array_name + '), "/web/' + base_file + '.gz");\n'
-    webserver_events += 'server.on("/' + base_file + '", HTTP_GET, [](){\n  sendProgmem(' + array_name + ', sizeof(' + array_name + '), W_CSS);\n});\n'
 
-for file in js_files:
-    q = PurePath('js')
-    compressed_js = compressed / q
-    if not os.path.exists(str(compressed_js)):
-        os.mkdir(str(compressed_js))
-    base_file = os.path.basename(str(file))
-    original_file = str(file)
-    new_file = str(os.path.join(str(compressed_js), str(base_file)))
-    #print("[+] Minifying " + base_file + "...")
-    #process_single_js_file(original_file, output_path=new_file)
-    print("[+] Compressing " + base_file + "...")
-    f_in = open(original_file, encoding='UTF-8')
-    content = f_in.read()
-    f_in.close()
-    #os.remove(new_file)
-    with gzip.GzipFile(new_file + ".gz", mode='w') as fo:
-        fo.write(content.encode("UTF-8"))
-    f_in = open(new_file + ".gz", 'rb')
-    content = f_in.read()
-    f_in.close()
-    array_name = base_file.replace(".", "")
-    hex_formatted_content = ""
-    hex_content = binascii.hexlify(content)
-    hex_content = hex_content.decode("UTF-8")
-    hex_content = [hex_content[i:i+2] for i in range(0, len(hex_content), 2)]
-    for char in hex_content:
-        hex_formatted_content += "0x" + char + ", "
-    hex_formatted_content = hex_formatted_content[:-2]
-    progmem_definitions += "const char " + array_name + "[] PROGMEM = {" + hex_formatted_content + "};\n"
-    copy_files_function += '  if(!LittleFS.exists("/web/js/' + base_file + '.gz") || force) progmemToSpiffs(' + array_name + ', sizeof(' + array_name + '), "/web/js/' + base_file + '.gz");\n'
-    webserver_events += 'server.on("/js/' + base_file + '", HTTP_GET, [](){\n  sendProgmem(' + array_name + ', sizeof(' + array_name + '), W_JS);\n});\n'
+def gzip_bytes(text):
+    """Gzip-compress text with a fixed mtime, so two runs are byte-identical."""
+    return gzip.compress(text.encode("UTF-8"), mtime=0)
 
-for file in lang_files:
-    q = PurePath('lang')
-    compressed_lang = compressed / q
-    if not os.path.exists(str(compressed_lang)):
-        os.mkdir(str(compressed_lang))
-    base_file = os.path.basename(str(file))
-    original_file = str(file)
-    new_file = str(os.path.join(str(compressed_lang), str(base_file)))
-    print("[+] Compressing " + base_file + "...")
-    f_in = open(original_file, encoding='UTF-8')
-    content = f_in.read()
-    f_in.close()
-    with gzip.GzipFile(new_file + ".gz", mode='w') as fo:
-        fo.write(content.encode("UTF-8"))
-    f_in = open(new_file + ".gz", 'rb')
-    content = f_in.read()
-    f_in.close()
-    array_name = base_file.replace(".", "")
-    lang_name = base_file.replace(".lang", "")
-    hex_formatted_content = ""
-    hex_content = binascii.hexlify(content)
-    hex_content = hex_content.decode("UTF-8")
-    hex_content = [hex_content[i:i+2] for i in range(0, len(hex_content), 2)]
-    for char in hex_content:
-        hex_formatted_content += "0x" + char + ", "
-    hex_formatted_content = hex_formatted_content[:-2]
-    progmem_definitions += "const char " + array_name + "[] PROGMEM = {" + hex_formatted_content + "};\n"
-    copy_files_function += '  if(!LittleFS.exists("/web/lang/' + base_file + '.gz") || force) progmemToSpiffs(' + array_name + ', sizeof(' + array_name + '), "/web/lang/' + base_file + '.gz");\n'
-    webserver_events += 'server.on("/lang/' + base_file + '", HTTP_GET, [](){\n  sendProgmem(' + array_name + ', sizeof(' + array_name + '), W_JSON);\n});\n'
-    if(len(load_lang) > 0):
-        load_lang += '    else if(String(settings::getWebSettings().lang) == "'+lang_name+'") sendProgmem(' + array_name + ', sizeof(' + array_name + '), W_JSON);\n'
+
+def progmem_array(name, data):
+    """Format `data` as a `const char name[] PROGMEM = {0x.., ...};` string."""
+    hex_content = binascii.hexlify(data).decode("UTF-8")
+    pairs = [hex_content[i:i + 2] for i in range(0, len(hex_content), 2)]
+    formatted = ", ".join("0x" + pair for pair in pairs)
+    return "const char " + name + "[] PROGMEM = {" + formatted + "};\n"
+
+
+def minified_text(path, minifiers, out_dir):
+    """Return the text to embed for one source file.
+
+    Minifies .html/.css files through the matching minifier function
+    (writing to a temporary file under out_dir, reading it back, then
+    removing it). .js and .lang files (and any other extensionless file,
+    such as LICENSE) are read as-is, matching today's behavior of never
+    minifying them.
+    """
+    path = Path(path)
+    if path.suffix in (".html", ".css"):
+        minifier = minifiers[path.suffix]
+        temp_path = Path(out_dir) / path.name
+        minifier(str(path), output_path=str(temp_path))
+        text = temp_path.read_text(encoding="UTF-8")
+        temp_path.unlink()
+        return text
+    return path.read_text(encoding="UTF-8")
+
+
+def convert(repo_path, minifiers=None):
+    """Regenerate data/web/ and webfiles.h from web_interface/'s sources.
+
+    Wipes data/web/ before writing it, so stale output (such as a file
+    whose source was renamed or removed) never survives a run.
+
+    Returns (header, events, load_lang): the three string-building pieces
+    used for webfiles.h's PROGMEM array definitions (header), and for the
+    wifi.cpp server.on()/default-lang snippets (events, load_lang) that
+    main() prints, so tests can assert them without parsing stdout.
+    """
+    repo_path = Path(repo_path)
+    web_dir = repo_path / "web_interface"
+    license_path = repo_path / "LICENSE"
+    esp_dir = repo_path / "esp8266_deauther"
+    webfiles_path = esp_dir / "webfiles.h"
+    data_dir = esp_dir / "data" / "web"
+    js_dir = data_dir / "js"
+    lang_dir = data_dir / "lang"
+
+    if minifiers is None:
+        minifiers = load_minifiers()
+
+    if data_dir.exists():
+        shutil.rmtree(data_dir)
+    data_dir.mkdir(parents=True)
+    js_dir.mkdir()
+    lang_dir.mkdir()
+
+    sources = collect_sources(web_dir)
+
+    header = ""
+    copy_files_function = ""
+    events = ""
+    load_lang = ""
+
+    def add_file(path, out_path, url_path, copy_path, event_type):
+        nonlocal header, copy_files_function, events
+        print("[+] Compressing " + path.name + "...")
+        text = minified_text(path, minifiers, data_dir)
+        compressed = gzip_bytes(text)
+        out_path.write_bytes(compressed)
+        array_name = path.name.replace(".", "")
+        header += progmem_array(array_name, compressed)
+        copy_files_function += (
+            '  if(!LittleFS.exists("' + copy_path + '") || force) progmemToSpiffs('
+            + array_name + ', sizeof(' + array_name + '), "' + copy_path + '");\n'
+        )
+        if event_type is not None:
+            events += (
+                'server.on("' + url_path + '", HTTP_GET, [](){\n  sendProgmem('
+                + array_name + ', sizeof(' + array_name + '), ' + event_type
+                + ');\n});\n'
+            )
+        return array_name
+
+    for path in sources["html"]:
+        add_file(
+            path,
+            data_dir / (path.name + ".gz"),
+            "/" + path.name,
+            "/web/" + path.name + ".gz",
+            "W_HTML",
+        )
+
+    for path in sources["css"]:
+        add_file(
+            path,
+            data_dir / (path.name + ".gz"),
+            "/" + path.name,
+            "/web/" + path.name + ".gz",
+            "W_CSS",
+        )
+
+    for path in sources["js"]:
+        add_file(
+            path,
+            js_dir / (path.name + ".gz"),
+            "/js/" + path.name,
+            "/web/js/" + path.name + ".gz",
+            "W_JS",
+        )
+
+    for path in sources["lang"]:
+        array_name = add_file(
+            path,
+            lang_dir / (path.name + ".gz"),
+            "/lang/" + path.name,
+            "/web/lang/" + path.name + ".gz",
+            "W_JSON",
+        )
+        lang_name = path.stem
+        if load_lang:
+            load_lang += '    else if(String(settings::getWebSettings().lang) == "'
+        else:
+            load_lang += '    if(String(settings::getWebSettings().lang) == "'
+        load_lang += (
+            lang_name + '") sendProgmem(' + array_name + ', sizeof(' + array_name
+            + '), W_JSON);\n'
+        )
+
+    add_file(
+        license_path,
+        data_dir / "LICENSE.gz",
+        None,
+        "/web/LICENSE.gz",
+        None,
+    )
+
+    webfiles_path.write_text(
+        "#ifndef webfiles_h\n"
+        "#define webfiles_h\n"
+        "\n"
+        "// comment that out if you want to save program memory and know how to upload the web files to the SPIFFS manually\n"
+        "#define USE_PROGMEM_WEB_FILES \n"
+        "\n"
+        "#ifdef USE_PROGMEM_WEB_FILES\n"
+        + header +
+        "#endif\n"
+        "\n"
+        "void copyWebFiles(bool force){\n"
+        "#ifdef USE_PROGMEM_WEB_FILES\n"
+        "if(settings::getWebSettings().use_spiffs){\n"
+        + copy_files_function +
+        "}\n"
+        "#endif\n"
+        "}\n"
+        "\n"
+        "#endif",
+        encoding="UTF-8",
+    )
+
+    return header, events, load_lang
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(usage="webConverter.py --repopath [path-to-repo]")
+    parser.add_argument(
+        "--repopath", type=str,
+        help='Path to the repo, if not set make sure to run the script from '
+             '[repo]/utils/web_converter_python/ directory')
+
+    print("\nwebConverter for the deauther2.0 by @xdavidhu\n")
+
+    args = parser.parse_args(argv)
+    if args.repopath is not None:
+        repo_path = args.repopath
+        print("[+] Using manual path '" + args.repopath + "'\n")
     else:
-        load_lang += '    if(String(settings::getWebSettings().lang) == "'+lang_name+'") sendProgmem(' + array_name + ', sizeof(' + array_name + '), W_JSON);\n'
+        repo_path = Path.cwd().parent.parent
 
-base_file = os.path.basename(license_file_path)
-new_file = str(os.path.join(str(compressed), str("LICENSE")))
-print("[+] Compressing " + base_file + "...")
-f_in = open(license_file_path, encoding='UTF-8')
-content = f_in.read()
-f_in.close()
-with gzip.GzipFile(new_file + ".gz", mode='w') as fo:
-    fo.write(content.encode("UTF-8"))
-f_in = open(new_file + ".gz", 'rb')
-content = f_in.read()
-f_in.close()
-array_name = base_file.replace(".", "")
-hex_formatted_content = ""
-hex_content = binascii.hexlify(content)
-hex_content = hex_content.decode("UTF-8")
-hex_content = [hex_content[i:i+2] for i in range(0, len(hex_content), 2)]
-for char in hex_content:
-    hex_formatted_content += "0x" + char + ", "
-hex_formatted_content = hex_formatted_content[:-2]
-progmem_definitions += "const char " + array_name + "[] PROGMEM = {" + hex_formatted_content + "};\n"
-copy_files_function += '    if(!LittleFS.exists("/web/' + base_file + '.gz") || force) progmemToSpiffs(' + array_name + ', sizeof(' + array_name + '), "/web/' + base_file + '.gz");\n'
+    header, events, load_lang = convert(repo_path)
 
-print("[+] Saving everything into webfiles.h...")
-f = open(arduino_file_path, 'w')
-f.write("#ifndef webfiles_h\n")
-f.write("#define webfiles_h\n")
-f.write("\n")
-f.write("// comment that out if you want to save program memory and know how to upload the web files to the SPIFFS manually\n")
-f.write("#define USE_PROGMEM_WEB_FILES \n")
-f.write("\n")
-f.write("#ifdef USE_PROGMEM_WEB_FILES\n")
-f.write(progmem_definitions)
-f.write("#endif\n")
-f.write("\n")
-f.write("void copyWebFiles(bool force){\n")
-f.write("#ifdef USE_PROGMEM_WEB_FILES\n")
-f.write("if(settings::getWebSettings().use_spiffs){\n")
-f.write(copy_files_function)
-f.write("}\n")
-f.write("#endif\n")
-f.write("}\n")
-f.write("\n")
-f.write("#endif")
-f.close()
+    print("\n[+] Done, happy uploading :)")
+    print("Here are the updated functions for wifi.cpp, in case you added or removed files:")
+    print()
+    print('if(!settings::getWebSettings().use_spiffs){')
+    print('  server.on("/", HTTP_GET, [](){')
+    print('  sendProgmem(indexhtml, sizeof(indexhtml), W_HTML);')
+    print('});')
+    print(events)
+    print('}')
+    print('server.on("/lang/default.lang", HTTP_GET, [](){')
+    print("  if(!settings::getWebSettings().use_spiffs){")
+    print(load_lang)
+    print('    else handleFileRead("/web/lang/"+String(settings::getWebSettings().lang)+".lang");')
+    print('  } else {')
+    print('    handleFileRead("/web/lang/"+String(settings::getWebSettings().lang)+".lang");')
+    print('  }')
+    print("});")
 
-print("\n[+] Done, happy uploading :)")
-print("Here are the updated functions for wifi.cpp, in case you added or removed files:")
-print();
-print('if(!settings::getWebSettings().use_spiffs){')
-print('  server.on("/", HTTP_GET, [](){')
-print('  sendProgmem(indexhtml, sizeof(indexhtml), W_HTML);')
-print('});')
-print(webserver_events)
-print('}')
-print('server.on("/lang/default.lang", HTTP_GET, [](){')
-print("  if(!settings::getWebSettings().use_spiffs){")
-print(load_lang)
-print('    else handleFileRead("/web/lang/"+String(settings::getWebSettings().lang)+".lang");')
-print('  } else {')
-print('    handleFileRead("/web/lang/"+String(settings::getWebSettings().lang)+".lang");')
-print('  }')
-print("});")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
