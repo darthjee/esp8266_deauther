@@ -21,6 +21,8 @@ workflows:
           filters: *all_tags
       - web_interface_checks:
           filters: *all_tags
+      - utils_tests:
+          filters: *all_tags
 jobs:
   # Runs one of the font helper's checks (utils/font_helper).
   font_helper:
@@ -115,6 +117,28 @@ jobs:
       - run:
           name: Lint and run the web interface specs
           command: .claude/scripts/check_web_interface.sh
+
+  # Tests the Python utilities (utils/web_converter, utils/vendor_list_updater)
+  # with pytest (tests/utils).
+  # See docs/agents/specs/component-tests/python-utilities.md#ci-job.
+  utils_tests:
+    docker:
+      - image: darthjee/circleci_python:0.2.0
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - utils-tests-deps-{{ checksum "tests/utils/requirements.txt" }}
+      - run:
+          name: Install dependencies
+          command: pip install -r tests/utils/requirements.txt
+      - save_cache:
+          key: utils-tests-deps-{{ checksum "tests/utils/requirements.txt" }}
+          paths:
+            - ~/.cache/pip
+      - run:
+          name: Run the Python utilities tests
+          command: .claude/scripts/check_utils.sh
 
   # Always passes. Reserves the job name of a component that has no checks yet.
   placeholder:
