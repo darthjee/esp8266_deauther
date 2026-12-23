@@ -228,6 +228,27 @@ TEST(SSIDsRandomModeTest, DisableRandomClearsTheList) {
   EXPECT_EQ(ssids.count(), 0);
 }
 
+// SSIDs::load() must read the "random" key it already writes and restore it
+// into randomMode, so random mode survives a save/load round trip.
+TEST(SSIDsRandomModeTest, LoadRestoresRandomMode) {
+  LITTLEFS_MOCK_DECLARE(64, 8, 512, "");
+  ASSERT_TRUE(LittleFS.begin());
+
+  SSIDs ssids;
+
+  currentTime = 0;
+  ssids.enableRandom(2000);
+  ssids.save(true);
+
+  SSIDs reloaded;
+
+  reloaded.load();
+
+  EXPECT_TRUE(reloaded.getRandom());
+
+  LittleFS.end();
+}
+
 // ===== cloning access points ===== //
 
 TEST(SSIDsCloneSelectedTest, ClonesOnlySelectedAccessPoints) {
@@ -317,32 +338,6 @@ TEST(SSIDsPersistenceTest, SaveAndLoadRoundTripTheList) {
   EXPECT_FALSE(reloaded.getWPA2(0));
   EXPECT_EQ(reloaded.getName(1), "beta");
   EXPECT_TRUE(reloaded.getWPA2(1));
-
-  LittleFS.end();
-}
-
-// ===== #46 pending rows ===== //
-
-// SSIDs::load() parses the saved "random" key but never assigns it back to
-// randomMode, so getRandom() is always false after a load, regardless of
-// what was saved. Written for the correct behavior.
-TEST(SSIDsPendingTest, LoadRestoresRandomMode) {
-  GTEST_SKIP() << "Known bug #46";
-
-  LITTLEFS_MOCK_DECLARE(64, 8, 512, "");
-  ASSERT_TRUE(LittleFS.begin());
-
-  SSIDs ssids;
-
-  currentTime = 0;
-  ssids.enableRandom(2000);
-  ssids.save(true);
-
-  SSIDs reloaded;
-
-  reloaded.load();
-
-  EXPECT_TRUE(reloaded.getRandom());
 
   LittleFS.end();
 }
