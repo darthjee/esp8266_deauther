@@ -12,7 +12,7 @@ The component tests spec of #54 is a pipeline spec, and a pipeline spec is a pip
 
 The hub's `## Fold map` fixes the destinations. Four parts plus the hub's `Known bugs` go to `docs/agents/testing.md`, which does not exist yet; `CI rules` goes to `docs/agents/contributing.md`; `Folder ownership` goes to `docs/agents/folder-structure.md`. The rest of the hub is `drop`.
 
-Spec: [Component tests](../../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 Spec revision: `sha256:f5852fc2c37243931076db574798ef7387a773ecf9775f9482eb7ecf908e7ada`
 The spec wins on technical detail; the issue on scope.
 
