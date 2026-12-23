@@ -1,6 +1,6 @@
 # Remove the spec files and the index row
 
-This is the last edit, and it happens in the same pull request as the writes. Nothing here runs until steps 02 to 05 have written every destination and its footer — the footer is what tells a later reader and the resolver where the removed content went, so removing the spec first would leave a window with no forwarding address.
+This is the last edit, and it happens in the same pull request as the writes. Nothing here runs until steps 02 to 05 have written every destination and its footer, and step 06 has repointed the references — the footer is what tells a later reader and the resolver where the removed content went, so removing the spec first would leave a window with no forwarding address.
 
 Two removals:
 

@@ -21,7 +21,7 @@ It is a single file, not a `docs/agents/testing/` directory: the condensed conte
 
 The four component sections follow the order of the hub's `## Parts`. Each opens with what it covers in present tense, then gives its layout and tools, what is tested, and its CI job; use `###` subsections only where a section grows long enough to need them.
 
-`## Pending tests` carries the hub's known-bugs policy once, followed by the combined list from the parts grouped by issue (#40, #43, #46, #67, #72). The parts each have their own `Pending tests` section; they merge here, because the policy is shared and a reader wants one list of what is skipped and why.
+`## Pending tests` carries the hub's known-bugs policy once, followed by the combined list from the parts grouped by issue (#43, #63, #67, #72). Take the list from the skipped cases in `tests/`, not from the spec: #40 and #46 are fixed and their tests enabled, and the spec still lists them. The `firmware-unit-tests.md` and `web-interface.md` parts have their own `Pending tests` sections; they merge here, because the policy is shared and a reader wants one list of what is skipped and why.
 
 ## What to fold and what to drop
 
@@ -38,6 +38,8 @@ Rewrite, never paste. Per source section:
 | `Measured results` | Drop. Prototype timings, byte counts and coverage figures recorded while writing the spec. |
 
 Where the spec and the merged code disagree, write what the code does.
+
+The `## Firmware build` section keeps the list of the six boards compiled on CI and why they were picked: `check_firmware.sh` and `board-support.md` point at it.
 
 ## Provenance footers
 

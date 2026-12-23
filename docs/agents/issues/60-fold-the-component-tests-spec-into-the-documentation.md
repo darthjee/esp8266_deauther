@@ -45,7 +45,7 @@ After this issue, `docs/agents/testing.md` exists and is the permanent descripti
 ### Verification
 
 - `spec_fold_check --verify` runs on the pull request's working tree. It checks that the topic directory is gone, that no `docs/agents/specs.md` row mentions it, and that a footer for the `(hub path, #60)` pair exists under `docs/agents/`.
-- `grep -rn "component-tests" --include='*.md' .` returns only `docs/agents/issues/` files, which are historical and must stay as they are.
+- `grep -rn "component-tests"` over tracked files returns only provenance footers and the historical files under `docs/agents/issues/` and `docs/agents/plans/`.
 - Every relative link written into the three destinations resolves, and `AGENTS.md` links `docs/agents/testing.md`.
 - There are no automated tests for documentation and none are added.
 
@@ -72,7 +72,7 @@ Layout:
 
 - The four component sections follow the order of the hub's `## Parts`.
 - Each one opens with what it covers in present tense, then gives its layout and tools, what is tested, and its CI job. Use `###` subsections only where a section is long enough to need them.
-- `## Pending tests` holds the hub's known-bugs policy once, followed by the combined list from the parts, grouped by issue (#40, #43, #46, #67, #72). The parts each carry their own `## Pending tests`; they become one section here, because the policy is shared and a reader wants a single list of what is skipped and why.
+- `## Pending tests` holds the hub's known-bugs policy once, followed by the combined list from the parts, grouped by issue (#43, #63, #67, #72), taken from the skipped cases in `tests/` (#40 and #46 are fixed, although the spec still lists them). The parts each carry their own `## Pending tests`; they become one section here, because the policy is shared and a reader wants a single list of what is skipped and why.
 
 `docs/agents/testing.md` is added as a row to the Documentation table in `AGENTS.md`, which is the repository's only index of `docs/agents/`. That row is not a fold destination, so it carries no footer. `CLAUDE.md` and `.github/copilot-instructions.md` only point at `AGENTS.md` and are not touched.
 
@@ -126,12 +126,12 @@ A second run with the same map changes nothing:
 
 ### Scope
 
-In scope: the three destination files, the `AGENTS.md` index row, deleting the topic directory, and deleting the index row.
+In scope: the three destination files, the `AGENTS.md` index row, deleting the topic directory, deleting the index row, and repointing every reference to the spec to `docs/agents/testing.md`: the functionality documents under `docs/agents/functionalities/` and the comments in `.circleci/config.yml`, `.claude/scripts/` and `tests/`.
 
 Out of scope:
 
 - Rewriting historical issues. Closed issues keep pointing at the removed hub; the footer tells the resolver where the content went.
-- Any change to code, tests, CI configuration or the local check scripts. Everything this issue describes already exists by the time it runs.
+- Any change to the behavior of code, tests, CI configuration or the local check scripts; only their comments are edited. Everything this issue describes already exists by the time it runs.
 - The agent scope files in `.claude/agents/`, which the implementation issues already update.
 - Re-measuring anything the spec measured.
 - Amending the `## Fold map`, which only an enhancement issue may do.
@@ -147,7 +147,7 @@ Out of scope:
 
 ### Backward compatibility
 
-Documentation only. No firmware, web interface, utility or CI behavior changes, so there is no hardware impact, no flash or RAM change, and nothing to consider for load, latency or attack surface. The only breakage is that links to `docs/agents/specs/component-tests/` stop resolving; the provenance footer is the forwarding address.
+Documentation and comments only. No firmware, web interface, utility or CI behavior changes, so there is no hardware impact, no flash or RAM change, and nothing to consider for load, latency or attack surface. Links to `docs/agents/specs/component-tests/` in historical issues and plans stop resolving; the provenance footer is the forwarding address.
 
 ## Benefits
 

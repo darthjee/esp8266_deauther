@@ -19,16 +19,20 @@ Note that `footer` is satisfied by a single footer. The issue's acceptance crite
 ## Dead links
 
 ```bash
-grep -rn "component-tests" --include='*.md' .
+git grep -nE "component-tests|firmware-build\.md|firmware-unit-tests|python-utilities\.md|#(what-is-tested|decisions)" -- . ':!docs/agents/issues' ':!docs/agents/plans'
 ```
 
-Every remaining hit must be either a file under `docs/agents/issues/` (historical, left as it is) or a provenance footer. A hit anywhere else is a link to a file that no longer exists and must be fixed.
+The only remaining hits must be provenance footers. Issue and plan files are historical records and are left as they are.
 
-Also confirm that every relative link written into the three destinations resolves, and that `AGENTS.md` links `docs/agents/testing.md`.
+Also confirm that every relative link written into the documentation resolves, and that `AGENTS.md` links `docs/agents/testing.md`.
+
+## Component checks
+
+Run the checks listed in the plan's `## CI Checks`, since step 06 touches checked folders.
 
 ## What is not verified
 
-There are no automated tests for documentation, and this plan adds none. No CircleCI job covers `docs/agents/`, so the pull request's pipeline says nothing about this change.
+There are no automated tests for documentation, and this plan adds none.
 
 ## Files to Change
 
