@@ -8,7 +8,7 @@ Add `tests/utils/web_converter/test_generated_files.py`, following `test_web_con
 
 ## Context
 
-Spec: [Component tests](../../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 
 Spec revision: `sha256:a5c697a0c06d0dd354e8fe994dabb72f49090757cbbf3b9cecf89fac265caba4`
 
