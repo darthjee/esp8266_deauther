@@ -220,7 +220,7 @@ void SSIDs::cloneSelected(bool force) {
         int apCount = accesspoints.count();
 
         for (int i = 0; i < apCount; i++) {
-            if (accesspoints.getSelected(i)) add(accesspoints.getSSID(i), accesspoints.getEnc(i) != 0, clones, force);
+            if (accesspoints.getSelected(i)) add(accesspoints.getSSID(i), accesspoints.getEnc(i) != ENC_TYPE_NONE, clones, force);
         }
     }
 }

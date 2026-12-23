@@ -269,6 +269,33 @@ TEST(SSIDsCloneSelectedTest, ClonesOnlySelectedAccessPoints) {
   resetAccesspoints();
 }
 
+// cloneSelected() must pass accesspoints.getEnc(i) != ENC_TYPE_NONE as the
+// wpa2 flag, not != 0 (ENC_TYPE_NONE is 7, not 0), so an open network is not
+// misclassified as WPA2.
+TEST(SSIDsCloneSelectedTest, CloneSelectedDoesNotMarkAnOpenNetworkAsWpa2) {
+  resetAccesspoints();
+
+  WiFi.networks.clear();
+
+  FakeNetwork open;
+
+  open.ssid = "OpenNet";
+  open.encryption = ENC_TYPE_NONE;
+  WiFi.networks.push_back(open);
+
+  accesspoints.add(0, false);
+  accesspoints.select(0);
+
+  SSIDs ssids;
+
+  ssids.cloneSelected(false);
+
+  ASSERT_EQ(ssids.count(), SSID_LIST_SIZE);
+  EXPECT_FALSE(ssids.getWPA2(0));
+
+  resetAccesspoints();
+}
+
 // ===== save and load ===== //
 
 TEST(SSIDsPersistenceTest, SaveAndLoadRoundTripTheList) {
@@ -318,33 +345,4 @@ TEST(SSIDsPendingTest, LoadRestoresRandomMode) {
   EXPECT_TRUE(reloaded.getRandom());
 
   LittleFS.end();
-}
-
-// SSIDs::cloneSelected() passes accesspoints.getEnc(i) != 0 as the wpa2
-// flag; ENC_TYPE_NONE is 7 (not 0), so an open network is misclassified as
-// WPA2. Written for the correct behavior.
-TEST(SSIDsPendingTest, CloneSelectedDoesNotMarkAnOpenNetworkAsWpa2) {
-  GTEST_SKIP() << "Known bug #46";
-
-  resetAccesspoints();
-
-  WiFi.networks.clear();
-
-  FakeNetwork open;
-
-  open.ssid = "OpenNet";
-  open.encryption = ENC_TYPE_NONE;
-  WiFi.networks.push_back(open);
-
-  accesspoints.add(0, false);
-  accesspoints.select(0);
-
-  SSIDs ssids;
-
-  ssids.cloneSelected(false);
-
-  ASSERT_EQ(ssids.count(), SSID_LIST_SIZE);
-  EXPECT_FALSE(ssids.getWPA2(0));
-
-  resetAccesspoints();
 }
