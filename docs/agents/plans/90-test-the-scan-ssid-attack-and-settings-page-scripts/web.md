@@ -2,7 +2,7 @@
 
 Main plan: [plan.md](plan.md)
 
-Spec: [Component tests](../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 Spec revision: `sha256:a5c697a0c06d0dd354e8fe994dabb72f49090757cbbf3b9cecf89fac265caba4`
 The spec wins on technical detail; the issue on scope.
 
