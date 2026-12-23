@@ -256,9 +256,8 @@ Prints out a HUGE spacechick.
 Performs a hard reset (just like connecting the RST pin to GND).  
 
 ## RUN
-`run <file> [-c <continue-time>]`  
+`run <file>`  
 Executes script with given filepath.  
-**continue** [-c] (optional, min=1s, default time is 10s): How many seconds until it should run the script again.  
 Please don't use this command within a script! It won't work but it might lead to errors or unexpected behaviour.  
 
 ## WRITE
@@ -273,9 +272,8 @@ Shows version number, copyright info, and link to GitHub.
 
 ## COMMENT
 `// <comments>`  
-Commands that begin with `#` will be printed out as they are and not be tried to execute.  
-There **must** be a space between the hash sign and the comments.  
-The hash sign also **has** to be at the beginning of the command!  
+A line whose first word is `//` is a comment: it is printed out as it is and not tried to execute.  
+(The echoed `#` prefix you see when `serialEcho` is on belongs to every other command, not to comments.)  
 
 ## SEND
 `send deauth <AP-MAC> <ST-MAC> <reason> <channel>`  
