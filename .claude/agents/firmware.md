@@ -16,6 +16,7 @@ You own:
 - `utils/arduino-cli-compile.py` — builds one binary per supported board
 - `utils/vendor_list_updater/` — regenerates `oui.h`
 - `tests/firmware/` — GoogleTest tests for the firmware logic that does not need the radio or the display
+- `tests/utils/vendor_list_updater/` — pytest tests for `utils/vendor_list_updater/`
 
 Do NOT touch `web_interface/`, the web converters and their generated output (`web`), `utils/font_helper/` (`font-helper`), or any other file outside this list.
 
