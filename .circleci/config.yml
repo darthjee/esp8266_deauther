@@ -19,10 +19,7 @@ workflows:
           filters: *all_tags
       - firmware_tests:
           filters: *all_tags
-      # Placeholder: to be replaced by a check that webfiles.h is up to date and a JavaScript lint.
-      - placeholder:
-          name: web_interface_checks
-          component: web interface
+      - web_interface_checks:
           filters: *all_tags
 jobs:
   # Runs one of the font helper's checks (utils/font_helper).
@@ -96,6 +93,28 @@ jobs:
           key: firmware-tests-deps-googletest-1.18.0-deauther-esp8266-2.7.5
           paths:
             - tests/firmware/build/_deps
+
+  # Lints and tests the web interface's served scripts and .lang files with
+  # ESLint, Jasmine/jsdom and c8 (tests/web_interface).
+  # See docs/agents/specs/component-tests/web-interface.md#ci-job.
+  web_interface_checks:
+    docker:
+      - image: darthjee/circleci_node:0.3.0
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - web-interface-tests-deps-{{ checksum "tests/web_interface/yarn.lock" }}
+      - run:
+          name: Install dependencies
+          command: yarn --cwd tests/web_interface install --frozen-lockfile
+      - save_cache:
+          key: web-interface-tests-deps-{{ checksum "tests/web_interface/yarn.lock" }}
+          paths:
+            - tests/web_interface/node_modules
+      - run:
+          name: Lint and run the web interface specs
+          command: .claude/scripts/check_web_interface.sh
 
   # Always passes. Reserves the job name of a component that has no checks yet.
   placeholder:
