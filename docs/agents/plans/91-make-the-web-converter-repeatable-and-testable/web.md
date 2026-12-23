@@ -7,7 +7,7 @@ Main plan: [plan.md](plan.md)
 - `tests/utils/web_converter/test_web_converter.py` depends on `architect`'s `conftest.py` (puts `utils/web_converter` on `sys.path`), `pytest.ini` (testpaths and the `filterwarnings` entry for the vendored minifier's `SyntaxWarning`s) and `requirements.txt` (`pytest`/`pytest-cov`) already existing — see [architect.md](architect.md)'s Step 1.
 - `webConverter.py`'s public functions (`load_minifiers`, `collect_sources`, `gzip_bytes`, `progmem_array`, `minified_text`, `convert`, `main`) are internal to this plan; no other agent calls them.
 
-Spec: [Component tests](../../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 Spec revision: `sha256:a5c697a0c06d0dd354e8fe994dabb72f49090757cbbf3b9cecf89fac265caba4`
 The spec wins on technical detail; the issue on scope.
 

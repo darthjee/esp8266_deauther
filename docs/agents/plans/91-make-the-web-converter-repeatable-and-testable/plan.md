@@ -6,7 +6,7 @@ Issue: [91-make-the-web-converter-repeatable-and-testable.md](../../issues/91-ma
 
 Refactors `utils/web_converter/webConverter.py` into testable functions with repeatable output (sorted sources, `mtime=0` gzip, a wiped `data/web/`), removes the `anglerfish` dependency entirely from the vendored `css_html_js_minify`, and adds the first `tests/utils/` suite plus its `utils_tests` CI job. `web` owns the converter refactor, the minifier edit and its own test file; `architect` owns the shared `tests/utils/` scaffolding, the new CI job, and the shared docs and agent-scope updates, since those are root-level/shared files.
 
-Spec: [Component tests](../../specs/component-tests/specs.md)
+Spec: [Component tests](docs/agents/specs/component-tests/specs.md)
 Spec revision: `sha256:a5c697a0c06d0dd354e8fe994dabb72f49090757cbbf3b9cecf89fac265caba4`
 The spec wins on technical detail; the issue on scope.
 
