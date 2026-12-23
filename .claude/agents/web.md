@@ -22,7 +22,7 @@ Do NOT touch the rest of `esp8266_deauther/` (`firmware`), `utils/font_helper/` 
 ## Stack
 
 - Plain HTML, CSS and JavaScript, with no framework or package manager
-- Python 3 converter, which needs the `anglerfish` package
+- Python 3 converter, with no third-party runtime dependency (its bundled minifier is vendored)
 
 ## Commands
 
