@@ -8,7 +8,7 @@ Compile the firmware and the reset sketch on every pull request, so a change tha
 
 ## Decisions
 
-- Build with `arduino-cli`, called directly. `utils/arduino-cli-compile.py` ignores the compiler's exit status and prints `OK` for every board, so CI cannot rely on it. CI does not use it; the first implementation issue (issue 1 in the hub's [order of work](specs.md#order-of-work)) makes it stop with a non-zero status when a board fails to compile, because it makes the release binaries and a hidden failure there matters.
+- Build with `arduino-cli`, called directly. `utils/arduino-cli-compile.py` already checks the compiler's exit status per board and exits non-zero when any board fails to compile (fixed by #85, PR #102, commit `105184c`). CI still does not call it directly, though: it remains a maintainer-run script for cutting release binaries.
 - Pin `arduino-cli` to **1.6.1**, verified against the SHA-256 of its archive (`dfc19ec8da960ac5ab8b527a8964ce1ba9252b29bf025971c496efc3294f24c4` for the Linux 64-bit build), so a new release cannot break the build.
 - Pin the `deauther:esp8266` package to **2.7.5**, the newest version in the Spacehuhn index. `arduino-cli` checks the package against the index itself.
 - Image: `cimg/base:2026.11`, already used by the placeholder jobs. No extra system package is needed.
