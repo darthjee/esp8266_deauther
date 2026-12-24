@@ -64,6 +64,5 @@ The list is not kept across restarts. [Scanning](../scanning.md) explains when i
 
 Found by reading the code, not tested on a device:
 
-- When the list is full, the most recently seen station is removed instead of the oldest ([#40](https://github.com/darthjee/esp8266_deauther/issues/40)).
 - The `AP` entry of the display's station menu can open the wrong access point, or none ([#43](https://github.com/darthjee/esp8266_deauther/issues/43)).
 - Adding a station without a listed access point from the web interface fails ([#43](https://github.com/darthjee/esp8266_deauther/issues/43)). See [Names](names.md#known-mismatches).

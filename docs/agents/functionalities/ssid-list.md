@@ -4,7 +4,7 @@ Use the SSID list only against networks and devices you own or are authorized to
 
 ## What it does
 
-The list holds up to 60 network names (SSIDs), each optionally marked as WPA2, used by the beacon and probe attacks (not documented yet). Entries can be typed in, copied from access points found by a scan, or generated at random on a timer ("random mode"). The list is saved to `/ssids.json` and can be reloaded, including from another file.
+The list holds up to 60 network names (SSIDs), each optionally marked as WPA2, used by the [beacon](attacks/beacon.md) and [probe](attacks/probe.md) attacks. Entries can be typed in, copied from access points found by a scan, or generated at random on a timer ("random mode"). The list is saved to `/ssids.json` and can be reloaded, including from another file.
 
 ## How to use it
 
@@ -63,11 +63,3 @@ From `SSIDs.h` and `SSIDs.cpp`:
 
 - At most 60 entries; adding more without forcing is refused instead of replacing anything.
 - Only the pre-padding length survives a clone or an edit — the random characters added to fill 32 characters are invisible, but still occupy the stored name.
-
-### Known mismatches
-
-Found by reading the code, not tested on a device. Fixing them is tracked in [#47](https://github.com/darthjee/esp8266_deauther/issues/47) (`serialcommands.md`):
-
-- [serialcommands.md](../../../serialcommands.md) documents the `-cl`/`clones` default as `0`; the code defaults to `1` ([#47](https://github.com/darthjee/esp8266_deauther/issues/47)).
-- [serialcommands.md](../../../serialcommands.md) says `add ssid -s -f` "overwrites old SSIDs"; the code removes only the oldest entries to make room ([#47](https://github.com/darthjee/esp8266_deauther/issues/47)).
-- `replace ssid` is not documented in [serialcommands.md](../../../serialcommands.md) at all ([#47](https://github.com/darthjee/esp8266_deauther/issues/47)).
