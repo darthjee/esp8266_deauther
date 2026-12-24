@@ -1,6 +1,6 @@
 """Tests for utils/vendor_list_updater/update_manuf.py.
 
-See docs/agents/specs/component-tests/python-utilities.md.
+See docs/agents/testing.md#python-utilities.
 """
 
 from pathlib import Path

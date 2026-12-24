@@ -1,6 +1,6 @@
 """Tests for utils/web_converter/webConverter.py.
 
-See docs/agents/specs/component-tests/python-utilities.md.
+See docs/agents/testing.md#python-utilities.
 """
 
 import gzip

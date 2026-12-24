@@ -2,8 +2,7 @@
  * Covers `settings.js`, loaded by `settings.html`. No
  * `setTimeout`/`setInterval` calls exist in `settings.js`, so no clock is
  * needed. See
- * docs/agents/specs/component-tests/web-interface.md#what-is-tested (the
- * `settings.js` row).
+ * docs/agents/testing.md#web-interface.
  */
 
 "use strict";

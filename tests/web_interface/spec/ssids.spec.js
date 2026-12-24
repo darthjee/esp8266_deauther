@@ -1,8 +1,7 @@
 /*
  * Covers `ssids.js`, loaded by `ssids.html`. No `setTimeout`/`setInterval`
  * calls exist in `ssids.js`, so no `installClock()` is needed here. See
- * docs/agents/specs/component-tests/web-interface.md#what-is-tested (the
- * `ssids.js` row).
+ * docs/agents/testing.md#web-interface.
  */
 
 "use strict";

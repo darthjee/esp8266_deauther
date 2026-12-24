@@ -24,9 +24,10 @@ Usage: `python3 update_manuf.py -o <output> [-s] [-u <url>]`, run from `utils/ve
 - `esp8266_deauther/oui.h`: the generated output — never hand-edit it; re-run this script instead (see [folder-structure.md](../../folder-structure.md)/`AGENTS.md` on generated files).
 - `README.md` (`utils/vendor_list_updater/README.md`): the tool's own usage note, left as-is; its "-s ... top 1000 vendors" claim is the same inaccuracy as #78 above.
 
+- `tests/utils/vendor_list_updater/test_update_manuf.py`: pytest coverage for the script, run via `.claude/scripts/check_utils.sh`; see [Testing](../../testing.md#python-utilities).
+
 ## Limitations
 
-- Not covered by any automated test today; `docs/agents/specs/component-tests/python-utilities.md` plans to add tests (not yet implemented).
 - `-s`/`--small` does not shorten the list, only reorders it — [#78](https://github.com/darthjee/esp8266_deauther/issues/78).
 - Needs network access (or a local `-u file://...` override) — no offline default.
 - No error handling for a malformed line (missing tab) or a failed download.

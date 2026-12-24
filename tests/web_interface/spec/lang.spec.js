@@ -3,7 +3,7 @@
  * JSON, have a `lang` key, and match `en.lang`'s 72-key set exactly. The
  * five files known to be broken or drifted today are left pending
  * against #72, per the known-bugs policy. See
- * docs/agents/specs/component-tests/web-interface.md#pending-tests.
+ * docs/agents/testing.md#pending-tests.
  */
 
 "use strict";

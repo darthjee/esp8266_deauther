@@ -45,7 +45,7 @@ jobs:
           command: bundle exec << parameters.script >>
 
   # Compiles the firmware (esp8266_deauther) and the reset sketch (Reset_Sketch)
-  # with arduino-cli. See docs/agents/specs/component-tests/firmware-build.md.
+  # with arduino-cli. See docs/agents/testing.md#firmware-build.
   firmware_build:
     docker:
       - image: cimg/base:2026.11
@@ -74,7 +74,7 @@ jobs:
           command: .claude/scripts/check_firmware.sh
 
   # Builds and runs the firmware's GoogleTest suite (tests/firmware).
-  # See docs/agents/specs/component-tests/firmware-unit-tests.md.
+  # See docs/agents/testing.md#firmware-unit-tests.
   firmware_tests:
     docker:
       - image: cimg/base:2026.11
@@ -98,7 +98,7 @@ jobs:
 
   # Lints and tests the web interface's served scripts and .lang files with
   # ESLint, Jasmine/jsdom and c8 (tests/web_interface).
-  # See docs/agents/specs/component-tests/web-interface.md#ci-job.
+  # See docs/agents/testing.md#web-interface.
   web_interface_checks:
     docker:
       - image: darthjee/circleci_node:0.3.0
@@ -120,7 +120,7 @@ jobs:
 
   # Tests the Python utilities (utils/web_converter, utils/vendor_list_updater)
   # with pytest (tests/utils).
-  # See docs/agents/specs/component-tests/python-utilities.md#ci-job.
+  # See docs/agents/testing.md#python-utilities.
   utils_tests:
     docker:
       - image: darthjee/circleci_python:0.2.0

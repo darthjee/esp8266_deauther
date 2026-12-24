@@ -9,7 +9,7 @@
  *   - a documented carve-out for the 15 pre-existing problems in
  *     `scan.js`, `settings.js` and `site.js`.
  *
- * See docs/agents/specs/component-tests/web-interface.md#decisions.
+ * See docs/agents/testing.md#web-interface.
  */
 
 "use strict";

@@ -1,6 +1,6 @@
 """Shared pytest fixtures for the Python utilities tests.
 
-See docs/agents/specs/component-tests/python-utilities.md.
+See docs/agents/testing.md#python-utilities.
 """
 
 import shutil

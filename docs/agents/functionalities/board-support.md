@@ -65,7 +65,7 @@ Four places, in order:
 1. Add `// #define <BOARD>` to the selection list at the top of `A_config.h`.
 2. Add a new `#elif defined(<BOARD>)` branch in the configs section, **before** the `DEFAULT_ESP8266` catch-all — a branch placed after it would never match.
 3. Fill in the branch body. `LED_NUM` and the selected LED type's pins (`LED_NEOPIXEL_PIN`, `LED_DOTSTAR_CLK`/`LED_DOTSTAR_DATA`, the `LED_MY92_*` set) are mandatory: they have no `#ifndef` fallback in the active code and appear only in the commented reference block at the bottom of the file, so omitting one fails the build. Buttons, `HIGHLIGHT_LED`, `RTC_DS3231`, `DISPLAY_TEXT` and `FLIP_DIPLAY` are optional and fall back as described above.
-4. Add the board to the `boards` array in `utils/arduino-cli-compile.py`, so it gets a release binary, and consider whether it needs one of the six boards CI compiles — see the firmware build spec, [firmware-build.md](../specs/component-tests/firmware-build.md), for why those six (`NODEMCU`, `DSTIKE_DEAUTHER_OLED`, `DISPLAY_EXAMPLE_SPI`, `DSTIKE_DEAUTHER_WATCH_V2`, `MALTRONICS`, `LYASI_7W_E27_LAMP`) were picked: together they cover every LED and display type a supported board uses, so a new board with a new combination is the case that needs a seventh.
+4. Add the board to the `boards` array in `utils/arduino-cli-compile.py`, so it gets a release binary, and consider whether it needs one of the six boards CI compiles — see [Firmware build](../testing.md#firmware-build) for why those six (`NODEMCU`, `DSTIKE_DEAUTHER_OLED`, `DISPLAY_EXAMPLE_SPI`, `DSTIKE_DEAUTHER_WATCH_V2`, `MALTRONICS`, `LYASI_7W_E27_LAMP`) were picked: together they cover every LED and display type a supported board uses, so a new board with a new combination is the case that needs a seventh.
 
 ## Related files and settings
 
@@ -76,7 +76,7 @@ Four places, in order:
 - [Display and buttons](display.md): what the display and button macros do once derived.
 - [Clock](clock.md): the two branches that define `RTC_DS3231`.
 - [Settings and persistence](settings.md) and the root [settings.md](../../../settings.md): the non-hardware half of the fallback section.
-- [firmware-build.md](../specs/component-tests/firmware-build.md): the six boards compiled on CI.
+- [Firmware build](../testing.md#firmware-build): the six boards compiled on CI.
 
 ## Limitations
 

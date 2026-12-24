@@ -10,7 +10,7 @@ Part of the [Development tools](../development-tools.md) functionality.
 
 A terminal-only tool: no display, no serial command and no web interface involvement.
 
-Usage: `python3 webConverter.py [--repopath <path>]`, run from `utils/web_converter/` by default (the script derives the repo root from its own cwd when `--repopath` is omitted). Requires Python 3 and the bundled `css_html_js_minify` package, vendored in `utils/web_converter/css_html_js_minify/` — no third-party install is needed (the `anglerfish` dependency it used to need was removed; see `docs/agents/specs/component-tests/python-utilities.md`).
+Usage: `python3 webConverter.py [--repopath <path>]`, run from `utils/web_converter/` by default (the script derives the repo root from its own cwd when `--repopath` is omitted). Requires Python 3 and the bundled `css_html_js_minify` package, vendored in `utils/web_converter/css_html_js_minify/` — no third-party install is needed (see [Testing](../../testing.md#python-utilities)).
 
 ## How it works
 
@@ -28,10 +28,10 @@ Usage: `python3 webConverter.py [--repopath <path>]`, run from `utils/web_conver
 - `esp8266_deauther/data/web/` and `esp8266_deauther/webfiles.h`: the generated output — per this repo's conventions (see [folder-structure.md](../../folder-structure.md) or `AGENTS.md`), these are generated files and must never be hand-edited; re-run this script instead.
 - `wifi.cpp`: where the printed `server.on`/lang-switch snippets get pasted by hand after adding or removing a web file.
 - `tests/utils/web_converter/test_web_converter.py`: pytest coverage for the functions above, run via `.claude/scripts/check_utils.sh` (CI job `utils_tests`).
+- `tests/utils/web_converter/test_generated_files.py`: fails when `data/web/` or `webfiles.h` are out of date with `web_interface/`.
 - `utils/old_web_converter/`: superseded, out of scope.
 
 ## Limitations
 
-- `data/web/` and `webfiles.h` are not checked for freshness against `web_interface/` yet — a future issue adds that check (see `docs/agents/specs/component-tests/python-utilities.md`).
 - `.js` files are gzipped but never minified, despite the minifier supporting it (the call is commented out).
 - The script's own `--repopath` help text says to run it from `[repo]/utils/web_converter_python/`, a folder name that does not exist in this repo (it is `utils/web_converter/`).
