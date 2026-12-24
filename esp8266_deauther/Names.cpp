@@ -215,24 +215,25 @@ void Names::add(String macStr, String name, String bssidStr, uint8_t ch, bool se
 
     if (name.length() > NAME_MAX_LENGTH) name = name.substring(0, NAME_MAX_LENGTH);
 
-    internal_add(macStr, name, bssidStr, ch, selected);
-    sort();
+    if (internal_add(macStr, name, bssidStr, ch, selected)) {
+        sort();
 
-    prnt(N_ADDED);
-    prntln(name);
-    changed = true;
+        prnt(N_ADDED);
+        prntln(name);
+        changed = true;
+    }
 }
 
 void Names::replace(int num, String macStr, String name, String bssidStr, uint8_t ch, bool selected) {
     if (!check(num)) return;
 
-    remove(num);
-
-    internal_add(macStr, name, bssidStr, ch, selected);
-    sort();
-    prnt(N_REPLACED);
-    prntln(name);
-    changed = true;
+    if (internal_add(macStr, name, bssidStr, ch, selected)) {
+        remove(num);
+        sort();
+        prnt(N_REPLACED);
+        prntln(name);
+        changed = true;
+    }
 }
 
 void Names::remove(int num) {
@@ -486,10 +487,10 @@ void Names::internal_add(uint8_t* mac, String name, uint8_t* bssid, uint8_t ch, 
     list->add(newDevice);
 }
 
-void Names::internal_add(String macStr, String name, String bssidStr, uint8_t ch, bool selected) {
+bool Names::internal_add(String macStr, String name, String bssidStr, uint8_t ch, bool selected) {
     uint8_t mac[6];
 
-    if (!strToMac(macStr, mac)) return;
+    if (!strToMac(macStr, mac)) return false;
 
     if (bssidStr.length() == 17) {
         uint8_t bssid[6];
@@ -498,6 +499,7 @@ void Names::internal_add(String macStr, String name, String bssidStr, uint8_t ch
     } else {
         internal_add(mac, name, NULL, ch, selected);
     }
+    return true;
 }
 
 void Names::internal_remove(int num) {

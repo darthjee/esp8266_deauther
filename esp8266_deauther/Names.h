@@ -95,7 +95,7 @@ class Names {
         void internal_select(int num);
         void internal_deselect(int num);
         void internal_add(uint8_t* mac, String name, uint8_t* bssid, uint8_t ch, bool selected);
-        void internal_add(String macStr, String name, String bssidStr, uint8_t ch, bool selected);
+        bool internal_add(String macStr, String name, String bssidStr, uint8_t ch, bool selected);
         void internal_remove(int num);
         void internal_removeAll();
 };
