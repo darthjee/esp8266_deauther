@@ -177,6 +177,21 @@ TEST(NamesEditTest, ReplaceOverwritesEveryField) {
   EXPECT_TRUE(names.getSelected(0));
 }
 
+// Names::replace() calls remove(num) before internal_add(); internal_add()'s
+// strToMac() guard returns early on an invalid macStr, so replace() must
+// leave the old entry untouched instead of deleting it with nothing to
+// replace it.
+TEST(NamesEditTest, ReplaceWithAnInvalidMacLeavesTheEntryUnchanged) {
+  Names names;
+
+  names.add(macStr(1), "keep-me", String(), 1, false, false);
+  names.replace(0, "not-a-mac", "renamed", String(), 1, false);
+
+  ASSERT_EQ(names.count(), 1);
+  EXPECT_EQ(names.getMacStr(0), macStr(1));
+  EXPECT_EQ(names.getName(0), "keep-me");
+}
+
 // ===== remove ===== //
 
 TEST(NamesRemoveTest, RemoveDropsTheEntry) {
@@ -242,23 +257,4 @@ TEST(NamesPersistenceTest, SaveAndLoadRoundTripTheList) {
   EXPECT_EQ(reloaded.getCh(1), 7);
 
   LittleFS.end();
-}
-
-// ===== #43 pending row ===== //
-
-// Names::replace() calls remove(num) before internal_add(); when macStr is
-// invalid, internal_add(String, ...)'s strToMac() guard returns early, so
-// the old entry is gone and nothing replaces it. Written for the correct
-// behavior: the entry should survive unchanged.
-TEST(NamesPendingTest, ReplaceWithAnInvalidMacLeavesTheEntryUnchanged) {
-  GTEST_SKIP() << "Known bug #43";
-
-  Names names;
-
-  names.add(macStr(1), "keep-me", String(), 1, false, false);
-  names.replace(0, "not-a-mac", "renamed", String(), 1, false);
-
-  ASSERT_EQ(names.count(), 1);
-  EXPECT_EQ(names.getMacStr(0), macStr(1));
-  EXPECT_EQ(names.getName(0), "keep-me");
 }
