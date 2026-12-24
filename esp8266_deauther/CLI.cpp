@@ -383,7 +383,10 @@ void CLI::runCommand(String input) {
         if (eqlsCMD(1, CLI_AP)) mode = 0;
         else if (eqlsCMD(1, CLI_STATION)) mode = 1;
         else if (eqlsCMD(1, CLI_NAME)) mode = 2;
-        else parameterError(list->get(1));
+        else {
+            parameterError(list->get(1));
+            return;
+        }
 
         if (id >= 0) {
             if (mode == 0) select ? accesspoints.select(id) : accesspoints.deselect(id);
