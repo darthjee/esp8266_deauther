@@ -2,8 +2,7 @@
  * Covers `attack.js`, loaded by `attack.html`. `start(mode)` schedules a
  * reload with `setTimeout(load, 2000)`, so `harness.installClock(window)`
  * is installed for that describe. See
- * docs/agents/specs/component-tests/web-interface.md#what-is-tested (the
- * `attack.js` row).
+ * docs/agents/testing.md#web-interface.
  */
 
 "use strict";

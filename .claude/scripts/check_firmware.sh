@@ -3,7 +3,7 @@ set -euo pipefail
 set -x
 
 # Boards covering every LED and display type used by a supported board.
-# Keep in sync with firmware-build.md's "What is tested" table.
+# Keep in sync with the board table in docs/agents/testing.md#firmware-build.
 ALL_BOARDS=(
   NODEMCU
   DSTIKE_DEAUTHER_OLED

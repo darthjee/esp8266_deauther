@@ -1,7 +1,6 @@
 /*
  * jsdom harness shared by every spec file. See
- * docs/agents/specs/component-tests/web-interface.md#decisions
- * ("jsdom harness" and "Faking the device").
+ * docs/agents/testing.md#web-interface.
  *
  * - `loadPage()` builds a `JSDOM` from the page's real HTML with
  *   `runScripts: "outside-only"` (so jsdom parses the real markup and

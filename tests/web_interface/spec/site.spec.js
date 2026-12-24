@@ -1,7 +1,7 @@
 /*
  * Covers `site.js`, loaded the way every page loads it. `index.html` is
  * used because it is the simplest page that loads only `site.js`. See
- * docs/agents/specs/component-tests/web-interface.md#what-is-tested.
+ * docs/agents/testing.md#web-interface.
  */
 
 "use strict";

@@ -1,6 +1,6 @@
 """Checks that the committed web files match web_interface/'s sources.
 
-See docs/agents/specs/component-tests/python-utilities.md.
+See docs/agents/testing.md#python-utilities.
 """
 
 import gzip

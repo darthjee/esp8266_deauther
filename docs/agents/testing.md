@@ -1,0 +1,144 @@
+# Testing
+
+Every component of the repository has automated checks. Their tests live in `tests/` (except the font helper's specs, which stay in `utils/font_helper/spec/`), each runs locally through a script in `.claude/scripts/`, and each runs on CI as a job of the CircleCI `test` workflow. The commands to run for a given change are listed in [CI Checks](contributing.md#ci-checks), and the owner of each test folder in [Folder Structure](folder-structure.md#tests).
+
+The sections below cover the firmware, the web interface and the Python utilities. The font helper's RSpec and RuboCop checks are described with the [font helper](functionalities/font-helper.md). No test uses the network: it is only used to download the pinned tools and dependencies.
+
+## Firmware build
+
+The `firmware_build` job compiles the firmware and the reset sketch, so a change that does not compile fails the pipeline. It only proves that the code compiles; behavior is covered by the [firmware unit tests](#firmware-unit-tests).
+
+### Layout and tools
+
+- `arduino-cli` **1.6.1**, with the `deauther:esp8266` package **2.7.5** from the board manager URL in `arduino-cli.yaml`. CI verifies the `arduino-cli` archive against its SHA-256, so bump the version and the hash together.
+- Each board is compiled on the generic `deauther:esp8266:generic` target, with the board name passed as a `-D` define, from which `A_config.h` selects the pins, display and LEDs.
+- `.claude/scripts/check_firmware.sh` compiles the six boards below and then `Reset_Sketch/`. Board names given as arguments limit it to those boards.
+- `utils/arduino-cli-compile.py` is a maintainer script for cutting release binaries. CI does not call it, and it has no tests.
+
+### What is compiled
+
+`Reset_Sketch/`, and `esp8266_deauther/` for six boards. Together they cover every LED and display type a supported board uses, and most other boards differ only in pin numbers, so compiling all of them would be much slower for little gain.
+
+| Board | Covers |
+| --- | --- |
+| `NODEMCU` | Digital LED, no display |
+| `DSTIKE_DEAUTHER_OLED` | Digital LED, SSD1306 display |
+| `DISPLAY_EXAMPLE_SPI` | NeoPixel, SH1106 display over SPI |
+| `DSTIKE_DEAUTHER_WATCH_V2` | NeoPixel, SH1106 display over I2C, real-time clock |
+| `MALTRONICS` | DotStar LED |
+| `LYASI_7W_E27_LAMP` | MY92 LED |
+
+### CI job
+
+`firmware_build`, on `cimg/base:2026.11`, installs `arduino-cli` and the board package (cached under a key holding both versions) and calls `.claude/scripts/check_firmware.sh`. It prints each build's flash and RAM sizes but enforces no limit. It fails when any of the six boards or the reset sketch does not compile.
+
+> Folded from spec `docs/agents/specs/component-tests/specs.md` by #60.
+
+## Firmware unit tests
+
+GoogleTest tests cover the firmware logic that does not need the radio or the display. They are compiled and run on the host machine, without a board.
+
+### Layout and tools
+
+- `tests/firmware/` holds the tests, one file per component, the CMake project and the stand-ins in `support/`. It is outside the sketch folder, so `arduino-cli` never compiles it.
+- `CMakeLists.txt` has three targets: the Arduino host library, the firmware library and the tests. `FetchContent` downloads GoogleTest **1.18.0** and the `deauther:esp8266` **2.7.5** package, both checked by SHA-256.
+- The Arduino types (`String`, `Print`, `Stream`, `FS`, LittleFS in memory) are the real code and host mocks of that package, never copied into the repository or rewritten by hand: `String` has details that are easy to get wrong.
+- The only stand-ins are the fake `WiFi` (`ESP8266WiFi.h`, whose networks each test sets), the SDK functions `functions.h` calls (`user_interface.h`), and a prelude header included before every file, which replaces the package's `mock.h`.
+- The sources are compiled with `-funsigned-char`, as on the ESP8266, and the sketch folder is searched last (`-idirafter`), so its `debug.h` does not hide the package's one.
+- Sanitizers are off by default and enabled with the `FIRMWARE_TESTS_SANITIZE` CMake option. Leave them off until [#67](https://github.com/darthjee/esp8266_deauther/issues/67) is fixed, or out-of-bounds accesses abort the test binary.
+- CI runs the default 64-bit build on Linux. The same commands also run on macOS, where `NamesEditTest.ReplaceOverwritesEveryField` currently fails.
+- `.claude/scripts/check_firmware_tests.sh` builds in `tests/firmware/build/` and runs CTest, with coverage from `gcovr` when it is installed.
+
+### What is tested
+
+- `SimpleList`, with items both smaller and larger than 24 bytes, which it swaps differently.
+- `Clock`.
+- The helpers in `functions.h`. `setWifiChannel` and `setOutputPower` are only compiled.
+- `Names`, `SSIDs` and `Stations`, against the fake `WiFi`. `Accesspoints` is compiled for them but has no tests of its own.
+
+`Attack`, `Scan`, `wifi`, `DisplayUI`, `CLI` and `led` have no unit tests: they are only compiled by the [firmware build](#firmware-build).
+
+The firmware sources are tested as they are. A small extraction is acceptable when something cannot be tested otherwise, if behavior does not change.
+
+### CI job
+
+`firmware_tests`, on `cimg/base:2026.11`, installs `gcovr` and calls `.claude/scripts/check_firmware_tests.sh`, caching the two downloads. It fails when the tests do not compile or one of them fails.
+
+> Folded from spec `docs/agents/specs/component-tests/specs.md` by #60.
+
+## Web interface
+
+ESLint and Jasmine check the web interface's scripts and translation files.
+
+### Layout and tools
+
+- `tests/web_interface/` holds `package.json` and `yarn.lock` (Yarn), the ESLint 9 flat config, the Jasmine config, the harness (`spec/support/harness.js`) and the specs. It must stay out of `web_interface/`, because the web converter embeds every `.js`, `.html` and `.css` file it finds there.
+- The harness builds a jsdom page from the real HTML file and evaluates `site.js` and then the page's script in it, so the scripts stay plain browser scripts. `XMLHttpRequest` is stubbed: JSON and `.lang` requests return committed or spec-supplied data, and `run?cmd=` requests are recorded, which is what the specs assert for every action. Timers are driven by Jasmine's clock.
+- Coverage is printed by `c8`, which can attribute the evaluated scripts to their files; `nyc` cannot.
+- `.claude/scripts/check_web_interface.sh` runs the lint and the specs. It needs the dependencies installed with `yarn install --frozen-lockfile` from `tests/web_interface/`.
+- The five served scripts are frozen as far as linting goes: their existing problems are tolerated by a config block scoped to those files, with each deviation documented in `eslint.config.js`, instead of by editing them. All other JavaScript is linted with the strict recommended set.
+
+### What is tested
+
+- ESLint runs on the five served scripts, the specs, the harness and the config itself.
+- Each served script has a spec: `site.js`, `scan.js`, `ssids.js`, `attack.js` and `settings.js`.
+- `lang.spec.js` checks that every `web_interface/lang/*.lang` file is valid JSON, has a `lang` key and has the same key set as `en.lang`.
+
+Whether the generated web files match `web_interface/` is checked by the [Python utilities](#python-utilities) tests.
+
+### CI job
+
+`web_interface_checks`, on `darthjee/circleci_node:0.3.0`, installs the dependencies and calls `.claude/scripts/check_web_interface.sh`. It fails on a lint error or a failing spec.
+
+> Folded from spec `docs/agents/specs/component-tests/specs.md` by #60.
+
+## Python utilities
+
+pytest tests cover the web converter and the vendor list updater, and check that the committed web files are up to date.
+
+### Layout and tools
+
+```text
+tests/utils/
+  conftest.py                              REPO_ROOT, sys.path for both utilities, repo_copy fixture
+  pytest.ini                               testpaths and warning filters
+  requirements.txt                         pytest==9.0.1, pytest-cov==7.0.0
+  web_converter/test_web_converter.py      the helpers, convert() and the CLI
+  web_converter/test_generated_files.py    the outdated-files check
+  vendor_list_updater/test_update_manuf.py the update_manuf.py cases
+  vendor_list_updater/fixtures/manuf.sample
+```
+
+The utilities have no third-party runtime dependency; only the tests need the two pinned packages. `.claude/scripts/check_utils.sh` installs them, runs pytest and prints coverage.
+
+### What is tested
+
+- `webConverter.py`, mostly in-process through its functions, plus one subprocess run for the `--repopath` command line. Its output is repeatable: two runs produce identical files.
+- The committed `esp8266_deauther/webfiles.h` and `data/web/` against `web_interface/`: the files are regenerated in a temporary copy and their decompressed content compared, since compressed bytes can differ between zlib versions. A change to `web_interface/` without regenerating them fails.
+- `update_manuf.py`, against a small sample file read through a `file://` URL.
+
+The vendored `css_html_js_minify`, the superseded `utils/old_web_converter/` and `utils/arduino-cli-compile.py` are deliberately untested. `esp8266_deauther/oui.h` is not checked for freshness either: it comes from an external list that changes on its own.
+
+### CI job
+
+`utils_tests`, on `darthjee/circleci_python:0.2.0`, installs the requirements and calls `.claude/scripts/check_utils.sh`. It fails on a failing test, including outdated generated files.
+
+> Folded from spec `docs/agents/specs/component-tests/specs.md` by #60.
+
+## Pending tests
+
+A test that runs into a known bug is written for the correct behavior and left pending with the issue number: `GTEST_SKIP() << "Known bug #<n>"` in the firmware tests, `pending("Known bug #<n>")` in the Jasmine specs. CI stays green, and wrong behavior is never recorded as expected. Tests and bug fixes do not wait for each other: a fix made after the test exists removes the skip, or adds the missing test.
+
+| Issue | Skipped case |
+| --- | --- |
+| [#43](https://github.com/darthjee/esp8266_deauther/issues/43) | `Names::replace()` with an invalid MAC address deletes the entry |
+| [#43](https://github.com/darthjee/esp8266_deauther/issues/43) | `scan.js` `add()` of a station: the displayed name differs from the one sent to the device, and an access point index of `-1` throws |
+| [#63](https://github.com/darthjee/esp8266_deauther/issues/63) | `Clock`'s random mode does not cache the text at 00:00:00 |
+| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList`: `search()` without a match, `add(0, item)`, `insert()` after a read, and `add()` after removing the only item |
+| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList::getLast()` right after sorting items of 24 bytes or more |
+| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList::moveToEnd()` on a single-item list |
+| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `str()`, `keyword()` and `searchVendor()` access memory out of bounds |
+| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `Stations::remove(ssid)` skips adjacent matches |
+| [#72](https://github.com/darthjee/esp8266_deauther/issues/72) | The `.lang` check for `cn.lang`, `cs.lang`, `nl.lang`, `pl.lang` and `th.lang` |
+
+> Folded from spec `docs/agents/specs/component-tests/specs.md` by #60.

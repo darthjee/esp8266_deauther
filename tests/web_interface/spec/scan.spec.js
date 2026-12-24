@@ -3,8 +3,8 @@
  * `nameJson`/`scanJson`, populated either by `load()` against the real
  * `scan.json`/`names.json` fixtures or assigned directly here for tests
  * that don't need the fetch chain. See
- * docs/agents/specs/component-tests/web-interface.md#what-is-tested (the
- * `scan.js` row) and #pending-tests (the `#43` cases).
+ * docs/agents/testing.md#web-interface and
+ * #pending-tests (the `#43` cases).
  */
 
 "use strict";
