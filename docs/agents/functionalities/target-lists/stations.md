@@ -59,10 +59,3 @@ The list is not kept across restarts. [Scanning](../scanning.md) explains when i
 
 - At most 60 stations are kept (`STATION_LIST_SIZE`).
 - The list is sorted by packet count only when a stations scan or a full scan ends on its own. Stopping a scan by hand, or running one without a time limit, leaves the entries in the order they were found.
-
-### Known mismatches
-
-Found by reading the code, not tested on a device:
-
-- The `AP` entry of the display's station menu can open the wrong access point, or none ([#43](https://github.com/darthjee/esp8266_deauther/issues/43)).
-- Adding a station without a listed access point from the web interface fails ([#43](https://github.com/darthjee/esp8266_deauther/issues/43)). See [Names](names.md#known-mismatches).

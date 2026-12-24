@@ -383,7 +383,10 @@ void CLI::runCommand(String input) {
         if (eqlsCMD(1, CLI_AP)) mode = 0;
         else if (eqlsCMD(1, CLI_STATION)) mode = 1;
         else if (eqlsCMD(1, CLI_NAME)) mode = 2;
-        else parameterError(list->get(1));
+        else {
+            parameterError(list->get(1));
+            return;
+        }
 
         if (id >= 0) {
             if (mode == 0) select ? accesspoints.select(id) : accesspoints.deselect(id);
@@ -446,19 +449,29 @@ void CLI::runCommand(String input) {
     else if ((list->size() >= 3) && eqlsCMD(0, CLI_ADD) && eqlsCMD(1, CLI_NAME)) {
         String  name = list->get(2);
         String  mac;
-        uint8_t channel = wifi_channel;
+        uint8_t channel     = wifi_channel;
+        uint8_t explicitCh  = 0;
+        bool    hasExplicit = false;
         String  bssid;
         bool    selected = false;
         bool    force    = false;
 
         for (int i = 3; i < list->size(); i++) {
             if (eqlsCMD(i, CLI_MAC)) mac = list->get(i + 1);
-            else if (eqlsCMD(i, CLI_AP)) mac = accesspoints.getMacStr(list->get(i + 1).toInt());
-            else if (eqlsCMD(i, CLI_STATION)) {
-                mac   = stations.getMacStr(list->get(i + 1).toInt());
-                bssid = stations.getAPMacStr(list->get(i + 1).toInt());
+            else if (eqlsCMD(i, CLI_AP)) {
+                int id = list->get(i + 1).toInt();
+                mac     = accesspoints.getMacStr(id);
+                channel = accesspoints.getCh(id);
+            } else if (eqlsCMD(i, CLI_STATION)) {
+                int id = list->get(i + 1).toInt();
+                mac     = stations.getMacStr(id);
+                bssid   = stations.getAPMacStr(id);
+                channel = stations.getCh(id);
             }
-            else if (eqlsCMD(i, CLI_CHANNEL)) channel = (uint8_t)list->get(i + 1).toInt();
+            else if (eqlsCMD(i, CLI_CHANNEL)) {
+                explicitCh  = (uint8_t)list->get(i + 1).toInt();
+                hasExplicit = true;
+            }
             else if (eqlsCMD(i, CLI_BSSID)) bssid = list->get(i + 1);
             else if (eqlsCMD(i, CLI_SELECT)) {
                 selected = true;
@@ -472,6 +485,8 @@ void CLI::runCommand(String input) {
             }
             i++;
         }
+
+        if (hasExplicit) channel = explicitCh;
 
         if (name.length() == 0) prntln(CLI_ERROR_NAME_LEN);
         else if (mac.length() == 0) prntln(CLI_ERROR_MAC_LEN);
@@ -540,6 +555,8 @@ void CLI::runCommand(String input) {
             else if (eqlsCMD(1, CLI_AP)) accesspoints.removeAll();
             else if (eqlsCMD(1, CLI_STATION)) stations.removeAll();
             else parameterError(list->get(1));
+        } else if (!isInt(list->get(2))) {
+            parameterError(list->get(2));
         } else {
             if (eqlsCMD(1, CLI_SSID)) ssids.remove(list->get(2).toInt());
             else if (eqlsCMD(1, CLI_NAME)) names.remove(list->get(2).toInt());

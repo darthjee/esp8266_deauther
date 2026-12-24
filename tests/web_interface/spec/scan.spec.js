@@ -3,8 +3,7 @@
  * `nameJson`/`scanJson`, populated either by `load()` against the real
  * `scan.json`/`names.json` fixtures or assigned directly here for tests
  * that don't need the fetch chain. See
- * docs/agents/testing.md#web-interface and
- * #pending-tests (the `#43` cases).
+ * docs/agents/testing.md#web-interface.
  */
 
 "use strict";
@@ -489,8 +488,6 @@ describe("scan.js", function () {
 
     describe("station case (type 1)", function () {
       it("the displayed name should match the name sent to the device", function () {
-        pending("Known bug #43");
-
         window.scanJson = readScanFixture();
         window.nameJson = [];
         const stationMac = window.scanJson.stations[0][0];
@@ -501,8 +498,6 @@ describe("scan.js", function () {
       });
 
       it("adding a station with AP index -1 should not throw", function () {
-        pending("Known bug #43");
-
         window.scanJson = readScanFixture();
         window.scanJson.stations[0][5] = -1;
         window.nameJson = [];
