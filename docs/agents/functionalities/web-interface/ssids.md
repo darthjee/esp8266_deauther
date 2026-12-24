@@ -30,7 +30,7 @@ The exact requests, verified against `ssids.js`:
 | Enable random mode | `run?cmd=enable random <interval>` |
 | Disable random mode | `run?cmd=disable random` |
 
-`-f` comes from the **Overwrite** checkbox, so the default is to force. `add ssid`, `remove ssid`/`remove ssids` and `enable`/`disable random` are documented in [serialcommands.md](../../../../serialcommands.md); `replace ssid` is not documented there at all — see [#47](https://github.com/darthjee/esp8266_deauther/issues/47).
+`-f` comes from the **Overwrite** checkbox, so the default is to force. `add ssid`, `replace ssid`, `remove ssid`/`remove ssids` and `enable`/`disable random` are documented in [serialcommands.md](../../../../serialcommands.md).
 
 ## How it works
 
@@ -48,4 +48,3 @@ The exact requests, verified against `ssids.js`:
 - The add form silently does nothing on an empty SSID.
 - Cloning the selected access points does not refresh the table; the user must reload.
 - Everything but random mode is drawn optimistically, so a command the firmware refuses leaves the page wrong until a reload.
-- `serialcommands.md` has no entry for `replace ssid`, the command this page sends to save an edited row or toggle its lock; see [#47](https://github.com/darthjee/esp8266_deauther/issues/47).

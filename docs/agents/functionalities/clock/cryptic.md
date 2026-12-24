@@ -91,5 +91,5 @@ Each figure was generated from the font's `.pbm` images in `utils/font_helper/fo
 
 - `esp8266_deauther/Clock.cpp`: `Clock::setMode()` selects `Cryptic_Plain_36` for `CLOCK_MODE::CRYPTIC`.
 - `esp8266_deauther/src/esp8266-oled-ssd1306-4.1.0/OLEDDisplayFonts.h`: the `Cryptic_Plain_36` font.
-- `utils/font_helper/fonts/crypt_36/`: the font's source images and script (the font helper is not documented yet).
+- `utils/font_helper/fonts/crypt_36/`: the font's source images and script (see [Font helper](../font-helper.md)).
 - `esp8266_deauther/DisplayUI.cpp`: the `CRYPTIC CLOCK` menu entry.

@@ -48,7 +48,7 @@ Another drawing of the same time, a few seconds later, could place the same numb
 
 - `esp8266_deauther/Clock.cpp`: `randomClockString()`, `numberToBitsString()`, `digitToBitsString()`, `columnsToString()` and `columnToString()`.
 - `esp8266_deauther/src/esp8266-oled-ssd1306-4.1.0/OLEDDisplayFonts.h`: the `Random_Plain_24` font.
-- `utils/font_helper/fonts/random/`: the font's images, with `generate.rb` that draws the filled and empty squares (the font helper is not documented yet).
+- `utils/font_helper/fonts/random/`: the font's images, with `generate.rb` that draws the filled and empty squares (see [Font helper](../font-helper.md)).
 - `esp8266_deauther/DisplayUI.cpp`: the `RANDOM CLOCK` menu entry and the switch to this screen after the intro.
 
 ## Limitations

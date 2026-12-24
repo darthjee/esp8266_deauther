@@ -82,4 +82,3 @@ Found by reading the code, not tested on a device:
 - `replace name` with an invalid MAC address removes the entry and still prints that it was replaced ([#43](https://github.com/darthjee/esp8266_deauther/issues/43)).
 - `add name` with an invalid MAC address prints that the name was added, but adds nothing ([#43](https://github.com/darthjee/esp8266_deauther/issues/43)).
 - On the scan page, a station added with `add` is shown as `device_<n>` until the page is reloaded, but its MAC address is what was saved as the name. Adding a station without a listed access point fails and the page is not updated ([#43](https://github.com/darthjee/esp8266_deauther/issues/43)).
-- [serialcommands.md](../../../../serialcommands.md) gives 16 characters as the limit of a name, and does not say that `-f` removes the first entry ([#44](https://github.com/darthjee/esp8266_deauther/issues/44)).

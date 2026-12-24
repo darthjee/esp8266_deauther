@@ -40,4 +40,3 @@ See [serialcommands.md](../../../../serialcommands.md#set) for `set`, [`save`](.
 - The form is generated from whatever keys `settings.json` holds, so a new firmware setting appears here automatically but without a description until a matching `setting_<key>` translation is added.
 - Changes are applied immediately but not persisted until **save**; a reboot in between loses them.
 - **WiFi off** cannot be undone from the browser.
-- The root `settings.md` this page links out to documents the wrong defaults for `webInterface` and `captivePortal`; see [Web interface](../web-interface.md#limitations) and [#77](https://github.com/darthjee/esp8266_deauther/issues/77).
