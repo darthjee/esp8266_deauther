@@ -66,10 +66,4 @@ Every list that shows a manufacturer uses the same lookup, `searchVendor()` in `
 
 ### Known mismatches
 
-Found by reading the code, not tested on a device. Fixing them is tracked in [#43](https://github.com/darthjee/esp8266_deauther/issues/43) (firmware and web interface):
-
-- `remove <type> <text>` removes entry 0, because the text is read as the number 0 ([#43](https://github.com/darthjee/esp8266_deauther/issues/43)).
-- `select` or `deselect` with an unknown type prints a parameter error and then applies to the access points ([#43](https://github.com/darthjee/esp8266_deauther/issues/43)).
-- The order by signal strength or packet count is not restored when an attack stops ([#43](https://github.com/darthjee/esp8266_deauther/issues/43)).
-
 The known mismatches of each list are in its own file: [stations](target-lists/stations.md#known-mismatches) and [names](target-lists/names.md#known-mismatches).

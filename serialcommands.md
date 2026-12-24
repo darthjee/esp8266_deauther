@@ -126,7 +126,7 @@ Saves device with given name and parameters.
 **ap** [-ap]: Access point you want to save.  
 **station** [-st]: Station you want to save.  
 **mac** [-m]: MAC address of the device.  
-**channel** [-ch] (optional, default = current channel): Channel the device is on.  
+**channel** [-ch] (optional; if omitted, defaults to the access point's/station's own channel when `-ap`/`-st` was used, otherwise the current channel): Channel the device is on.  
 **bssid** [-b] (optional, default = NULL): The MAC address of the access point its connected to.  
 **select** [-s] (optional, default = false): Select the device after adding it.  
 **force** [-f] (optional, default = false): Forces adding name, even if list is full. If the list is full, the saved name with the lowest MAC address is removed first to make room.  
