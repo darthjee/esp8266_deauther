@@ -90,6 +90,11 @@ endif()
 
 add_library(firmware STATIC
   "${ESP8266_DEAUTHER_DIR}/Clock.cpp"
+  "${ESP8266_DEAUTHER_DIR}/Accesspoints.cpp"
+  "${ESP8266_DEAUTHER_DIR}/Names.cpp"
+  "${ESP8266_DEAUTHER_DIR}/SSIDs.cpp"
+  "${ESP8266_DEAUTHER_DIR}/Stations.cpp"
+  "${SUPPORT}/target_lists.cpp"
 )
 
 target_link_libraries(firmware PUBLIC arduino_host)
@@ -103,6 +108,9 @@ add_executable(firmware_tests
   simple_list_test.cpp
   clock_test.cpp
   functions_test.cpp
+  names_test.cpp
+  ssids_test.cpp
+  stations_test.cpp
 )
 
 target_link_libraries(firmware_tests PRIVATE firmware GTest::gtest_main)

@@ -19,10 +19,9 @@ workflows:
           filters: *all_tags
       - firmware_tests:
           filters: *all_tags
-      # Placeholder: to be replaced by a check that webfiles.h is up to date and a JavaScript lint.
-      - placeholder:
-          name: web_interface_checks
-          component: web interface
+      - web_interface_checks:
+          filters: *all_tags
+      - utils_tests:
           filters: *all_tags
 jobs:
   # Runs one of the font helper's checks (utils/font_helper).
@@ -46,7 +45,7 @@ jobs:
           command: bundle exec << parameters.script >>
 
   # Compiles the firmware (esp8266_deauther) and the reset sketch (Reset_Sketch)
-  # with arduino-cli. See docs/agents/specs/component-tests/firmware-build.md.
+  # with arduino-cli. See docs/agents/testing.md#firmware-build.
   firmware_build:
     docker:
       - image: cimg/base:2026.11
@@ -75,7 +74,7 @@ jobs:
           command: .claude/scripts/check_firmware.sh
 
   # Builds and runs the firmware's GoogleTest suite (tests/firmware).
-  # See docs/agents/specs/component-tests/firmware-unit-tests.md.
+  # See docs/agents/testing.md#firmware-unit-tests.
   firmware_tests:
     docker:
       - image: cimg/base:2026.11
@@ -96,6 +95,50 @@ jobs:
           key: firmware-tests-deps-googletest-1.18.0-deauther-esp8266-2.7.5
           paths:
             - tests/firmware/build/_deps
+
+  # Lints and tests the web interface's served scripts and .lang files with
+  # ESLint, Jasmine/jsdom and c8 (tests/web_interface).
+  # See docs/agents/testing.md#web-interface.
+  web_interface_checks:
+    docker:
+      - image: darthjee/circleci_node:0.3.0
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - web-interface-tests-deps-{{ checksum "tests/web_interface/yarn.lock" }}
+      - run:
+          name: Install dependencies
+          command: yarn --cwd tests/web_interface install --frozen-lockfile
+      - save_cache:
+          key: web-interface-tests-deps-{{ checksum "tests/web_interface/yarn.lock" }}
+          paths:
+            - tests/web_interface/node_modules
+      - run:
+          name: Lint and run the web interface specs
+          command: .claude/scripts/check_web_interface.sh
+
+  # Tests the Python utilities (utils/web_converter, utils/vendor_list_updater)
+  # with pytest (tests/utils).
+  # See docs/agents/testing.md#python-utilities.
+  utils_tests:
+    docker:
+      - image: darthjee/circleci_python:0.2.0
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - utils-tests-deps-{{ checksum "tests/utils/requirements.txt" }}
+      - run:
+          name: Install dependencies
+          command: pip install -r tests/utils/requirements.txt
+      - save_cache:
+          key: utils-tests-deps-{{ checksum "tests/utils/requirements.txt" }}
+          paths:
+            - ~/.cache/pip
+      - run:
+          name: Run the Python utilities tests
+          command: .claude/scripts/check_utils.sh
 
   # Always passes. Reserves the job name of a component that has no checks yet.
   placeholder:

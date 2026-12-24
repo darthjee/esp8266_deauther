@@ -36,17 +36,21 @@ void Clock::run() { /* ... */ }
 
 ### CI Checks
 
-CircleCI runs a `test` workflow on every branch and tag. Its `font_helper_tests` and `font_helper_checks` jobs run the font helper's real checks (RSpec, then RuboCop); its `firmware_build` job compiles the firmware and the reset sketch with `arduino-cli`; its `firmware_tests` job builds and runs the firmware's GoogleTest suite; its `web_interface_checks` job is a placeholder that always passes, since the web interface has no automated checks yet. Run the checks for the folders you changed locally:
+CircleCI runs a `test` workflow on every branch and tag. Its `font_helper_tests` and `font_helper_checks` jobs run the font helper's real checks (RSpec, then RuboCop); its `firmware_build` job compiles the firmware and the reset sketch with `arduino-cli`; its `firmware_tests` job builds and runs the firmware's GoogleTest suite; its `web_interface_checks` job lints and tests the web interface's served scripts and `.lang` files (`.claude/scripts/check_web_interface.sh`); its `utils_tests` job tests the Python utilities (the web converter and the vendor list updater) with pytest (`.claude/scripts/check_utils.sh`). All jobs run in parallel and none needs a secret. Test jobs print coverage in the job output where the tool supports it, with no minimum enforced and nothing uploaded. Every job's check can also be run locally with a script in `.claude/scripts/`; see [Testing](testing.md) for what each component's tests cover. Run the checks for the folders you changed locally:
 
 | Modified folder | Command |
 | --- | --- |
 | `esp8266_deauther/`, `Reset_Sketch/` | `.claude/scripts/check_firmware.sh` (needs `arduino-cli` 1.6.1 and the `deauther:esp8266` 2.7.5 package, matching what CI installs) and `.claude/scripts/check_firmware_tests.sh` (needs CMake 3.20 and a C++17 compiler; `gcovr` optional), since firmware changes can break the tests |
 | `tests/firmware/` | `.claude/scripts/check_firmware_tests.sh` (needs CMake 3.20 and a C++17 compiler; `gcovr` optional) |
-| `web_interface/` | No automated checks. Run the web converter, then `.claude/scripts/check_firmware.sh` |
+| `web_interface/` | `.claude/scripts/check_web_interface.sh` (needs Yarn, with `tests/web_interface/node_modules/` installed via `yarn install --frozen-lockfile` from `tests/web_interface/`). Also run the web converter, then `.claude/scripts/check_firmware.sh`, since the generated web files must stay up to date |
+| `tests/web_interface/` | `.claude/scripts/check_web_interface.sh` (needs Yarn, with `tests/web_interface/node_modules/` installed via `yarn install --frozen-lockfile` from `tests/web_interface/`) |
+| `utils/web_converter/`, `utils/vendor_list_updater/`, `tests/utils/` | `.claude/scripts/check_utils.sh` (installs `tests/utils/requirements.txt` itself; no separate setup needed) |
 | `utils/font_helper/` | `.claude/scripts/check_font-helper.sh` (needs Docker) |
 | `.circleci/` | `circleci config validate` |
 
 When **planning an issue**, end the plan with a step that lists the affected folders and the checks to run. Add new folders and their checks to this table.
+
+> Folded from spec `docs/agents/specs/component-tests/specs.md` by #60.
 
 ## Code Organization
 

@@ -3,7 +3,7 @@ set -euo pipefail
 set -x
 
 # Builds and runs the firmware's GoogleTest suite (tests/firmware/).
-# See docs/agents/specs/component-tests/firmware-unit-tests.md.
+# See docs/agents/testing.md#firmware-unit-tests.
 
 BUILD_DIR="tests/firmware/build"
 

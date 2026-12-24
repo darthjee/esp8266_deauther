@@ -4,8 +4,6 @@ This hub describes what the repository does, one entry per functionality. See [A
 
 ## Functionalities
 
-A functionality name without a link is not documented yet.
-
 ### WiFi testing
 
 Use these functionalities only against networks and devices you own or are authorized to test.

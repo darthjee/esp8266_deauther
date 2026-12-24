@@ -92,4 +92,3 @@ Both can be read and changed with `get` and `set`, and `/run?cmd=set serial fals
 Fixing these is tracked in separate issues:
 
 - [#73](https://github.com/darthjee/esp8266_deauther/issues/73): `CLI::disable()` sets `enabled` to `true` instead of `false`. Nothing reads the flag today.
-- [#74](https://github.com/darthjee/esp8266_deauther/issues/74): `serialcommands.md` says comments begin with `#`, but the code uses `//`. It documents `run <file> -c <time>`, but the code ignores `-c`. `settings.md` calls the setting `serialInterface`, but `get` and `set` accept `serial`.

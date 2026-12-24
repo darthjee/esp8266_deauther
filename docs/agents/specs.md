@@ -109,4 +109,3 @@ Rules:
 
 | Spec | Summary | Status |
 | --- | --- | --- |
-| [Component tests](specs/component-tests/specs.md) | Tests for the firmware, the web interface and the Python utilities, run on CI for every pull request. | Implementing |

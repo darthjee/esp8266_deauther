@@ -53,7 +53,7 @@ Default WiFi channel that is used when starting.
 Hides the access point that is used for the web interface (if enabled).   
 
 ## CAPTIVEPORTAL
-`bool captivePortal = true;`  
+`bool captivePortal = false;`  
 Enables captive portal for access point (if enabled).  
 
 ## LANG
@@ -80,14 +80,15 @@ To disable the display timeout, set it to 0.
 
 ## SERIAL-INTERFACE
 `bool serialInterface = true;`  
-Enables serial interface.  
+Key for `get`/`set`: `serial`.  
+Read once in `setup()`: when `false`, a warning is printed and `Serial.end()` is called (serial goes silent), but the autostart script and the web `/run` endpoint still run.  
 
 ## SERIAL-ECHO
 `bool serialEcho = true`  
 Enables echo for each incoming message over serial.  
 
 ## WEB-INTERFACE
-`bool webInterface = false;`  
+`bool webInterface = true;`  
 Enables web interface.  
 
 ## WEB-SPIFFS
