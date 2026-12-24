@@ -552,6 +552,8 @@ void CLI::runCommand(String input) {
             else if (eqlsCMD(1, CLI_AP)) accesspoints.removeAll();
             else if (eqlsCMD(1, CLI_STATION)) stations.removeAll();
             else parameterError(list->get(1));
+        } else if (!isInt(list->get(2))) {
+            parameterError(list->get(2));
         } else {
             if (eqlsCMD(1, CLI_SSID)) ssids.remove(list->get(2).toInt());
             else if (eqlsCMD(1, CLI_NAME)) names.remove(list->get(2).toInt());
