@@ -131,8 +131,6 @@ A test that runs into a known bug is written for the correct behavior and left p
 
 | Issue | Skipped case |
 | --- | --- |
-| [#43](https://github.com/darthjee/esp8266_deauther/issues/43) | `Names::replace()` with an invalid MAC address deletes the entry |
-| [#43](https://github.com/darthjee/esp8266_deauther/issues/43) | `scan.js` `add()` of a station: the displayed name differs from the one sent to the device, and an access point index of `-1` throws |
 | [#63](https://github.com/darthjee/esp8266_deauther/issues/63) | `Clock`'s random mode does not cache the text at 00:00:00 |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList`: `search()` without a match, `add(0, item)`, `insert()` after a read, and `add()` after removing the only item |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList::getLast()` right after sorting items of 24 bytes or more |
