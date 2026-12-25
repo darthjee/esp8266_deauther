@@ -249,6 +249,8 @@ function(add_display_test name)
     "${SUPPORT}/wire_fakes.cpp"
     display_menu_test.cpp
     display_button_test.cpp
+    display_screen_test.cpp
+    display_power_clock_test.cpp
   )
   target_compile_definitions(${target} PRIVATE BUTTON_B=3 ${DISPLAY_DEFINES})
   target_include_directories(${target} PRIVATE "${arduino_core_SOURCE_DIR}/libraries/Wire")
