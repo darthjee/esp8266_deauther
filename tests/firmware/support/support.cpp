@@ -13,15 +13,14 @@ namespace fake {
 
 void wifi_set_channel(uint8_t channel) {
   fake::radio.channels.push_back(channel);
+  fake::radio.channel = channel;
 }
 
 int wifi_send_pkt_freedom(uint8_t* buf, int len, bool sys_seq) {
   (void)sys_seq;
 
   const bool fails = fake::radio.sendFails && fake::radio.sendFails(fake::radio.frames.size());
-  const uint8_t channel = fake::radio.channels.empty() ? 0 : fake::radio.channels.back();
-
-  fake::radio.frames.push_back({ channel, std::vector<uint8_t>(buf, buf + len), !fails });
+  fake::radio.frames.push_back({ fake::radio.channel, std::vector<uint8_t>(buf, buf + len), !fails });
   return fails ? -1 : 0;
 }
 
@@ -40,7 +39,7 @@ bool wifi_set_macaddr(uint8_t if_index, uint8_t* macaddr) {
 }
 
 void system_phy_set_max_tpw(uint8_t power) {
-  (void)power;
+  fake::radio.txPowers.push_back(power);
 }
 
 // HardwareSerial.cpp (needed for functions.h's prnt()/prntln(), which print

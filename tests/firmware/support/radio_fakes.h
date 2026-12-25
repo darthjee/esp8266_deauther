@@ -22,8 +22,10 @@ namespace fake {
   struct Radio {
     std::vector<Frame> frames;
     std::vector<uint8_t> channels;  // every wifi_set_channel() call
+    uint8_t channel = 1;            // the last one set
     std::vector<bool> promiscuous;  // every wifi_promiscuous_enable() call
     std::vector<uint8_t> opmodes;
+    std::vector<uint8_t> txPowers;  // every system_phy_set_max_tpw() call
     std::vector<MacAddr> macs;
 
     // Told the index of the frame being sent, true makes the send fail.

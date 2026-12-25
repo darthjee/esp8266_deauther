@@ -130,6 +130,7 @@ add_executable(radio_tests
   "${ESP8266_DEAUTHER_DIR}/wifi.cpp"
   "${SUPPORT}/functions_support.cpp"
   "${SUPPORT}/radio_globals.cpp"
+  attack_test.cpp
 )
 target_compile_definitions(radio_tests PRIVATE NODEMCU)
 # CLI.h includes DisplayUI.h, which includes Wire.h.
