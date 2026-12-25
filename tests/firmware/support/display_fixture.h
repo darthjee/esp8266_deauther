@@ -3,6 +3,7 @@
 // menu on screen.
 #pragma once
 
+#include <algorithm>
 #include <cstdlib>
 #include <new>
 #include <string>
@@ -70,6 +71,59 @@ class DisplayTest : public RadioTest {
     void tick(uint32_t ms) {
       fake::buttonClock += ms;
       ui->update();
+    }
+
+    // The entry under the cursor, without the cursor.
+    std::string cursor() {
+      for (const std::string& row : frame()) {
+        if (!row.empty() && (row[0] == CURSOR)) return row.substr(1);
+      }
+      return "";
+    }
+
+    // Moves the cursor down to the first entry starting with `entry`.
+    void goTo(const std::string& entry) {
+      for (int i = 0; i < 100; i++) {
+        if (cursor().rfind(entry, 0) == 0) return;
+        click(BUTTON_DOWN);
+      }
+      ADD_FAILURE() << "no menu entry \"" << entry << '"';
+    }
+
+    // Clicks A on an entry of the current menu.
+    void choose(const std::string& entry) {
+      goTo(entry);
+      click(BUTTON_A);
+    }
+
+    // Holds A on an entry of the current menu.
+    void holdOn(const std::string& entry) {
+      goTo(entry);
+      hold(BUTTON_A);
+    }
+
+    // Every entry of the current menu, collected by moving the cursor down
+    // until the frame repeats. Starts at [BACK] when there is one, otherwise at
+    // the cursor.
+    std::vector<std::string> entries() {
+      const std::vector<std::string> start = frame();
+      std::vector<std::string> list;
+
+      do {
+        list.push_back(cursor());
+        click(BUTTON_DOWN);
+      } while (frame() != start && list.size() < 100);
+
+      const auto back = std::find(list.begin(), list.end(), "[BACK]");
+
+      if (back != list.end()) std::rotate(list.begin(), back, list.end());
+      return list;
+    }
+
+    // Whether the screen's font is the one of the menus. DisplayUI.h gives
+    // every translation unit its own copy of it, so the bytes are compared.
+    static bool hasMenuFont() {
+      return memcmp(fake::display.font, DejaVu_Sans_Mono_12, sizeof(DejaVu_Sans_Mono_12)) == 0;
     }
 
     // Holds the button on `pin` down for `ms`, then releases it. The pull-up
