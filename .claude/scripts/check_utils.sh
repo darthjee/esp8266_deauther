@@ -7,4 +7,7 @@ set -x
 
 pip install -r tests/utils/requirements.txt
 
-pytest -c tests/utils/pytest.ini --cov=webConverter --cov=update_manuf --cov-report=term
+mkdir -p coverage/utils
+
+pytest -c tests/utils/pytest.ini --cov=webConverter --cov=update_manuf --cov-report=term \
+  --cov-report=lcov:coverage/utils/lcov.info
