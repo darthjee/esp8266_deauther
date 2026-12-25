@@ -7,6 +7,7 @@ workflows:
           name: font_helper_tests
           step_name: Tests
           script: rspec
+          upload_coverage: true
           filters: &all_tags
             tags:
               only: /.*/
@@ -23,6 +24,71 @@ workflows:
           filters: *all_tags
       - utils_tests:
           filters: *all_tags
+      # Closes the commit's coverage. Every job that uploads a partial report
+      # must be listed under requires.
+      - coverage_final:
+          requires:
+            - firmware_tests
+            - web_interface_checks
+            - utils_tests
+            - font_helper_tests
+          filters: *all_tags
+commands:
+  # Runs the Codacy coverage reporter, retrying up to 3 times.
+  # See docs/agents/testing.md#coverage-reporting.
+  codacy_reporter:
+    parameters:
+      step_name:
+        type: string
+      args:
+        type: string
+    steps:
+      - run:
+          name: << parameters.step_name >>
+          working_directory: ~/project
+          command: |
+            if [ -z "${CODACY_PROJECT_TOKEN:-}" ]; then
+              if [ -n "${CIRCLE_PR_NUMBER:-}" ]; then
+                echo "Fork build without CODACY_PROJECT_TOKEN: skipping the Codacy upload."
+                exit 0
+              fi
+              echo "CODACY_PROJECT_TOKEN is not set." >&2
+              exit 1
+            fi
+            export CODACY_REPORTER_VERSION=14.1.4
+            for attempt in 1 2 3; do
+              if curl -fsSL -o /tmp/codacy-get.sh https://coverage.codacy.com/get.sh &&
+                bash /tmp/codacy-get.sh << parameters.args >>; then
+                exit 0
+              fi
+              echo "Codacy reporter attempt ${attempt} failed." >&2
+              if [ "${attempt}" -lt 3 ]; then
+                sleep $((attempt * 10))
+              fi
+            done
+            exit 1
+
+  # Uploads one of the commit's partial coverage reports. The report path is
+  # relative to the repository root.
+  upload_codacy_coverage:
+    parameters:
+      report:
+        type: string
+    steps:
+      - run:
+          name: Prepare the coverage report
+          working_directory: ~/project
+          command: |
+            report="<< parameters.report >>"
+            if [ ! -s "${report}" ]; then
+              echo "Missing or empty coverage report: ${report}" >&2
+              exit 1
+            fi
+            sed -i "s|$(pwd)/||g" "${report}"
+            grep -m 10 -E '^SF:|filename=' "${report}"
+      - codacy_reporter:
+          step_name: Upload coverage to Codacy
+          args: report --partial -r << parameters.report >>
 jobs:
   # Runs one of the font helper's checks (utils/font_helper).
   font_helper:
@@ -31,6 +97,9 @@ jobs:
         type: string
       step_name:
         type: string
+      upload_coverage:
+        type: boolean
+        default: false
     docker:
       - image: darthjee/circleci_ruby_331:1.2.0
     working_directory: ~/project/utils/font_helper
@@ -43,6 +112,11 @@ jobs:
       - run:
           name: << parameters.step_name >>
           command: bundle exec << parameters.script >>
+      - when:
+          condition: << parameters.upload_coverage >>
+          steps:
+            - upload_codacy_coverage:
+                report: utils/font_helper/coverage/lcov.info
 
   # Compiles the firmware (esp8266_deauther) and the reset sketch (Reset_Sketch)
   # with arduino-cli. See docs/agents/testing.md#firmware-build.
@@ -91,6 +165,8 @@ jobs:
       - run:
           name: Build and run the firmware tests
           command: .claude/scripts/check_firmware_tests.sh
+      - upload_codacy_coverage:
+          report: coverage/firmware/cobertura.xml
       - save_cache:
           key: firmware-tests-deps-googletest-1.18.0-deauther-esp8266-2.7.5
           paths:
@@ -117,6 +193,8 @@ jobs:
       - run:
           name: Lint and run the web interface specs
           command: .claude/scripts/check_web_interface.sh
+      - upload_codacy_coverage:
+          report: tests/web_interface/coverage/lcov.info
 
   # Tests the Python utilities (utils/web_converter, utils/vendor_list_updater)
   # with pytest (tests/utils).
@@ -139,6 +217,18 @@ jobs:
       - run:
           name: Run the Python utilities tests
           command: .claude/scripts/check_utils.sh
+      - upload_codacy_coverage:
+          report: coverage/utils/lcov.info
+
+  # Tells Codacy that every partial report of the commit was uploaded.
+  # See docs/agents/testing.md#coverage-reporting.
+  coverage_final:
+    docker:
+      - image: cimg/base:2026.11
+    steps:
+      - codacy_reporter:
+          step_name: Close the coverage report
+          args: final
 
   # Always passes. Reserves the job name of a component that has no checks yet.
   placeholder:
