@@ -26,11 +26,12 @@ Requires `arduino-cli` on `PATH` with the `deauther:esp8266` board package insta
 ## Related files and settings
 
 - `utils/arduino-cli-compile.py`: the script itself, including the `boards` array — adding a board there is also covered by [Board support](../board-support.md)'s "Adding a new board" steps.
+- `tests/utils/compile_script/test_arduino_cli_compile.py`: its pytest tests, run via `.claude/scripts/check_utils.sh`; see [Testing](../../testing.md#python-utilities).
 - `arduino-cli.yaml`: the board manager config it relies on (the same one CI uses).
 - CI does **not** use this script: CI compiles directly with `arduino-cli`, via `.claude/scripts/check_firmware.sh`, against a different 6-board subset, for a different purpose (a pass/fail gate vs. this script's per-board release binaries for all 37 boards).
 
 ## Limitations
 
-- Not covered by any automated test today.
+- Its tests (`tests/utils/compile_script/`) run it against a fake `arduino-cli`, so they do not prove that any board compiles.
 - The script's own leading comment (`# inside esp8266_deauther/esp8266_deauther`) is a leftover from this fork's upstream structure and does not match this repo's actual single `esp8266_deauther/` sketch folder; the correct cwd is simply `esp8266_deauther/`.
 - Its `os.system()` calls (cache clean, the final `.elf`/`.map` removal, the binary rename) are fire-and-forget: a failure there is silent.

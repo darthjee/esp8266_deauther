@@ -13,7 +13,7 @@ The `firmware_build` job compiles the firmware and the reset sketch, so a change
 - `arduino-cli` **1.6.1**, with the `deauther:esp8266` package **2.7.5** from the board manager URL in `arduino-cli.yaml`. CI verifies the `arduino-cli` archive against its SHA-256, so bump the version and the hash together.
 - Each board is compiled on the generic `deauther:esp8266:generic` target, with the board name passed as a `-D` define, from which `A_config.h` selects the pins, display and LEDs.
 - `.claude/scripts/check_firmware.sh` compiles the six boards below and then `Reset_Sketch/`. Board names given as arguments limit it to those boards.
-- `utils/arduino-cli-compile.py` is a maintainer script for cutting release binaries. CI does not call it, and it has no tests.
+- `utils/arduino-cli-compile.py` is a maintainer script for cutting release binaries. CI does not call it; it is tested with the [Python utilities](#python-utilities), against a fake `arduino-cli`.
 
 ### What is compiled
 
@@ -106,30 +106,35 @@ Whether the generated web files match `web_interface/` is checked by the [Python
 
 ## Python utilities
 
-pytest tests cover the web converter and the vendor list updater, and check that the committed web files are up to date.
+pytest tests cover the web converter, the vendor list updater and the compile script, and check that the committed web files are up to date.
 
 ### Layout and tools
 
 ```text
 tests/utils/
-  conftest.py                              REPO_ROOT, sys.path for both utilities, repo_copy fixture
+  conftest.py                              REPO_ROOT, sys.path for two utilities, repo_copy fixture
+  .coveragerc                              coverage configuration
   pytest.ini                               testpaths and warning filters
   requirements.txt                         pytest==9.0.1, pytest-cov==7.0.0
   web_converter/test_web_converter.py      the helpers, convert() and the CLI
   web_converter/test_generated_files.py    the outdated-files check
   vendor_list_updater/test_update_manuf.py the update_manuf.py cases
   vendor_list_updater/fixtures/manuf.sample
+  compile_script/test_arduino_cli_compile.py the arduino-cli-compile.py cases
 ```
 
 The utilities have no third-party runtime dependency; only the tests need the two pinned packages. `.claude/scripts/check_utils.sh` installs them, runs pytest, prints coverage and writes an LCOV report to `coverage/utils/lcov.info` ([Coverage reporting](#coverage-reporting)).
+
+Coverage is measured over the whole `utils/` folder, so a new Python utility appears in the report on its own, at 0% until tested. `tests/utils/.coveragerc` sets `include_namespace_packages`, needed because the utility folders have no `__init__.py`, and omits the vendored `utils/web_converter/css_html_js_minify/`. `utils/old_web_converter/` holds no Python file, so it needs no entry.
 
 ### What is tested
 
 - `webConverter.py`, mostly in-process through its functions, plus one subprocess run for the `--repopath` command line. Its output is repeatable: two runs produce identical files.
 - The committed `esp8266_deauther/webfiles.h` and `data/web/` against `web_interface/`: the files are regenerated in a temporary copy and their decompressed content compared, since compressed bytes can differ between zlib versions. A change to `web_interface/` without regenerating them fails.
 - `update_manuf.py`, against a small sample file read through a `file://` URL.
+- `arduino-cli-compile.py`, run in-process with `runpy` in a temporary folder, with a fake `arduino-cli` first on `PATH`: the commands for each board, the renamed and removed files, skipped and failed boards, and that every board of its list is selected by `A_config.h`.
 
-The vendored `css_html_js_minify`, the superseded `utils/old_web_converter/` and `utils/arduino-cli-compile.py` are deliberately untested. `esp8266_deauther/oui.h` is not checked for freshness either: it comes from an external list that changes on its own.
+The vendored `css_html_js_minify` and the superseded `utils/old_web_converter/` are deliberately untested. `esp8266_deauther/oui.h` is not checked for freshness either: it comes from an external list that changes on its own.
 
 ### CI job
 
