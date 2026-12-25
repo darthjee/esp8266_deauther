@@ -130,6 +130,7 @@ add_executable(radio_tests
   "${ESP8266_DEAUTHER_DIR}/wifi.cpp"
   "${SUPPORT}/functions_support.cpp"
   "${SUPPORT}/radio_globals.cpp"
+  "${SUPPORT}/fake_cli.cpp"
   attack_test.cpp
   scan_test.cpp
   wifi_test.cpp
@@ -139,6 +140,32 @@ target_compile_definitions(radio_tests PRIVATE NODEMCU)
 target_include_directories(radio_tests PRIVATE "${arduino_core_SOURCE_DIR}/libraries/Wire")
 target_link_libraries(radio_tests PRIVATE firmware GTest::gtest_main)
 gtest_discover_tests(radio_tests)
+
+# The real CLI.cpp, with the real modules it drives, on the radio stand-ins.
+add_executable(cli_tests
+  "${ESP8266_DEAUTHER_DIR}/CLI.cpp"
+  "${ESP8266_DEAUTHER_DIR}/Attack.cpp"
+  "${ESP8266_DEAUTHER_DIR}/Scan.cpp"
+  "${ESP8266_DEAUTHER_DIR}/wifi.cpp"
+  "${ESP8266_DEAUTHER_DIR}/led.cpp"
+  "${SUPPORT}/functions_support.cpp"
+  "${SUPPORT}/radio_globals.cpp"
+  "${SUPPORT}/cli_fakes.cpp"
+  "${SUPPORT}/oled_fakes.cpp"
+  cli_input_test.cpp
+  cli_attack_test.cpp
+  cli_lists_test.cpp
+  cli_settings_test.cpp
+  cli_system_test.cpp
+)
+target_compile_definitions(cli_tests PRIVATE NODEMCU)
+target_include_directories(cli_tests PRIVATE "${arduino_core_SOURCE_DIR}/libraries/Wire")
+# Comes after prelude.h, so Arduino.h is already declared.
+set_source_files_properties("${ESP8266_DEAUTHER_DIR}/CLI.cpp" PROPERTIES
+  COMPILE_OPTIONS "-include${SUPPORT}/cli_host.h"
+)
+target_link_libraries(cli_tests PRIVATE firmware GTest::gtest_main)
+gtest_discover_tests(cli_tests)
 
 # led.cpp selects its driver at compile time, so it is built into one test
 # executable per variant, with the variant's defines. FAKE is a fake of an LED

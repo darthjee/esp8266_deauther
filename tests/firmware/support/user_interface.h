@@ -21,6 +21,8 @@ void wifi_promiscuous_enable(uint8_t promiscuous);
 bool wifi_set_opmode(uint8_t opmode);
 bool wifi_set_macaddr(uint8_t if_index, uint8_t* macaddr);
 void system_phy_set_max_tpw(uint8_t power);
+uint32_t system_get_free_heap_size(void);                  // cli_fakes.cpp
+bool wifi_get_macaddr(uint8_t if_index, uint8_t* macaddr);  // cli_fakes.cpp
 
 #ifdef __cplusplus
 }

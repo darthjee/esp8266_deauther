@@ -1,0 +1,18 @@
+# Runs the firmware tests, from the repository root:
+# docker compose -f tests/firmware/docker-compose.yml run --rm firmware_tests
+services:
+  firmware_tests:
+    image: firmware_tests
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: .claude/scripts/check_firmware_tests.sh
+    environment:
+      - JOBS
+    volumes:
+      - ../../:/home/circleci/project
+      # Keeps the host's CMake cache out of the container.
+      - firmware_tests_build:/home/circleci/project/tests/firmware/build
+
+volumes:
+  firmware_tests_build:

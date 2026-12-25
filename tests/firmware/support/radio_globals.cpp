@@ -1,6 +1,6 @@
-// The globals of the sketch that `radio_tests` needs: the real `attack` and
-// `scan`, and `cli`. `CLI` is the only faked firmware class: exec() records
-// its input.
+// The globals of the sketch that `radio_tests` and `cli_tests` need: the real
+// `attack` and `scan`, and `cli`, whose definition each executable picks: the
+// fake of fake_cli.cpp in `radio_tests`, the real CLI.cpp in `cli_tests`.
 #include "radio_globals.h"
 
 #include <DNSServer.h>
@@ -19,14 +19,6 @@ Attack attack;
 Scan scan;
 CLI cli;
 FakeMDNS MDNS;
-
-CLI::CLI() {}
-
-CLI::~CLI() {}
-
-void CLI::exec(String input) {
-  fake::cliInputs.push_back(input);
-}
 
 namespace fake {
   std::vector<String> cliInputs;
