@@ -12,5 +12,5 @@ extern Scan scan;
 extern CLI cli;
 
 namespace fake {
-  extern std::vector<String> cliInputs;  // every CLI::exec() input
+  extern std::vector<String> cliInputs;  // every input of the fake CLI::exec()
 }
