@@ -36,17 +36,17 @@ The `firmware_build` job compiles the firmware and the reset sketch, so a change
 
 ## Firmware unit tests
 
-GoogleTest tests cover the firmware logic that does not need the display, with the radio and the web server faked. They are compiled and run on the host machine, without a board.
+GoogleTest tests cover the firmware, with the radio, the web server, the display, the buttons' pins and the real-time clock faked. They are compiled and run on the host machine, without a board.
 
 ### Layout and tools
 
 - `tests/firmware/` holds the tests, one file per component, the CMake project and the stand-ins in `support/`. It is outside the sketch folder, so `arduino-cli` never compiles it.
-- `CMakeLists.txt` builds the Arduino host library, the firmware library, the main test executable (`firmware_tests`), the [radio test executable](#radio-tests) (`radio_tests`), the [command line test executable](#command-line-tests) (`cli_tests`) and one executable per [LED variant](#led-variants). `FetchContent` downloads GoogleTest **1.18.0** and the `deauther:esp8266` **2.7.5** package, both checked by SHA-256.
+- `CMakeLists.txt` builds the Arduino host library, the firmware library, the main test executable (`firmware_tests`), the [radio test executable](#radio-tests) (`radio_tests`), the [command line test executable](#command-line-tests) (`cli_tests`) and one executable per [display variant](#display-ui-tests) and [LED variant](#led-variants). `FetchContent` downloads GoogleTest **1.18.0** and the `deauther:esp8266` **2.7.5** package, both checked by SHA-256.
 - The Arduino types (`String`, `Print`, `Stream`, `FS`, LittleFS in memory) are the real code and host mocks of that package, never copied into the repository or rewritten by hand: `String` has details that are easy to get wrong.
 - The hand-written stand-ins are in `support/`:
   - the fake `WiFi` (`ESP8266WiFi.h`, whose networks each test sets), the SDK functions `functions.h` calls (`user_interface.h`), and a prelude header included before every file, which replaces the package's `mock.h`;
   - an in-memory `EEPROM.h`, which keeps its content until a test clears it and counts commits. The package's own mock is not used, since its `get()`/`put()` ignore the address;
-  - `pins.h`, with `pinMode`, `digitalWrite`, `analogWrite` and `analogWriteRange` recording their calls;
+  - `pins.h`, with `pinMode`, `digitalWrite`, `analogWrite` and `analogWriteRange` recording their calls, and `digitalRead` returning the level a test sets (`HIGH` by default);
   - an empty `config.h`, which the sketch's `debug.h` includes;
   - for the LED tests, the parts of `Attack` and `Scan` that `led.cpp` uses (`scan_attack.{h,cpp}`, driven by test flags) and fakes of the NeoPixel, DotStar and MY92xx libraries (`support/led/`).
 - The sources are compiled with `-funsigned-char`, as on the ESP8266, and the sketch folder is searched last (`-idirafter`), so its `debug.h` does not hide the package's one.
@@ -68,8 +68,9 @@ GoogleTest tests cover the firmware logic that does not need the display, with t
 
 - `Attack`, `Scan` and `wifi` ([Radio tests](#radio-tests)).
 - `CLI` ([Command line tests](#command-line-tests)).
+- `DisplayUI` ([Display UI tests](#display-ui-tests)).
 
-`DisplayUI` and the two sketches (`.ino`) have no unit tests: they are only compiled by the [firmware build](#firmware-build).
+The two sketches (`.ino`) have no unit tests: they are only compiled by the [firmware build](#firmware-build).
 
 The firmware sources are tested as they are. A small extraction is acceptable when something cannot be tested otherwise, if behavior does not change.
 
@@ -103,10 +104,35 @@ It reuses the radio stand-ins, except `fake_cli.cpp`, and adds:
 - serial input through the package's mock UART (`Serial.begin()` and `uart_new_data()`), and serial output read by capturing stdout;
 - `cli_fakes.{h,cpp}`: the parts of `DisplayUI` that `CLI.cpp` uses, `ESP.reset()`, which throws `fake::Reboot` so the test regains control, and the free heap and MAC address functions;
 - `cli_host.h`, force-included into `CLI.cpp` only: `delay()` does nothing, and `millis()` is cut to 32 bits, as on the ESP8266;
-- `oled_fakes.cpp`: the parts of `OLEDDisplay` and `Wire` needed to construct `DisplayUI`;
+- `oled_fakes.cpp` and `wire_fakes.cpp`: the parts of `OLEDDisplay` and `Wire` needed to construct `DisplayUI`;
 - `cli_fixture.h`: the shared fixture.
 
 The tests (`cli_*_test.cpp`) cover input handling, line splitting, the delay and script queue, and the command branches with their error messages.
+
+### Display UI tests
+
+The display executables compile the real `DisplayUI.cpp`, `Attack.cpp`, `Scan.cpp`, `wifi.cpp`, target lists and button library (`src/SimpleButton`). The tests drive the UI through its public members and buttons, and assert on the text and lines drawn, the font and alignment, the display on/off calls, the serial output, and the state of the lists, `scan` and `attack`. No pixels are compared.
+
+`add_display_test()` in `CMakeLists.txt` builds one executable per compile-time variant that changes `DisplayUI`. CTest prefixes each test with the variant's name.
+
+| Variant | Selected with | Covers |
+| --- | --- | --- |
+| `display` | `DSTIKE_DEAUTHER_OLED` | No real-time clock, no highlight LED, SSD1306 display |
+| `display_watch` | `DSTIKE_DEAUTHER_WATCH_V2` | `RTC_DS3231` and `HIGHLIGHT_LED`, SH1106 display |
+
+Neither board has a button B, so both variants define `BUTTON_B=3`, a pin neither uses. The vendored `Button.cpp` does not compile with Clang, so CMake builds a copy of it, generated in the build directory, with the case labels and one include rewritten.
+
+On top of the radio stand-ins, the display executables use these from `support/`:
+
+- `display_fakes.{h,cpp}`: an `OLEDDisplay` that records its calls, with a 0x0 geometry so the screen driver sends nothing, and the buttons' clock;
+- `button_host.h`, force-included into `Button.cpp` only, so the tests control the `millis()` the buttons see;
+- `rtc_fakes.{h,cpp}`: a `DS3231` whose time only moves when it is set;
+- `wire_fakes.cpp`: the `Wire` stubs, shared with `cli_tests`;
+- `display_fixture.h`: the shared fixture, with a fresh `DisplayUI` per test and helpers for the buttons and menus.
+
+The tests (`display_menu_test.cpp`, `display_button_test.cpp`, `display_screen_test.cpp`, `display_power_clock_test.cpp`) cover the menus and their actions, the buttons in each display mode, the drawn screens, `on()`, `off()` and the display timeout, and setting the clock.
+
+Not covered: `showDebugMessage()`, which nothing calls.
 
 ### Running in Docker
 
@@ -258,13 +284,19 @@ A test that runs into a known bug is written for the correct behavior and left p
 
 | Issue | Skipped case |
 | --- | --- |
+| [#61](https://github.com/darthjee/esp8266_deauther/issues/61) | Setting the clock does not carry minutes into or borrow them from the hour |
+| [#62](https://github.com/darthjee/esp8266_deauther/issues/62) | Button B does not leave the clock display screens |
 | [#63](https://github.com/darthjee/esp8266_deauther/issues/63) | `Clock`'s random mode does not cache the text at 00:00:00 |
+| [#64](https://github.com/darthjee/esp8266_deauther/issues/64) | Without a real-time clock, the clock runs fast after boot |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList`: `search()` without a match, `add(0, item)`, `insert()` after a read, and `add()` after removing the only item |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList::getLast()` right after sorting items of 24 bytes or more |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList::moveToEnd()` on a single-item list |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `str()`, `keyword()` and `searchVendor()` access memory out of bounds |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `Stations::remove(ssid)` skips adjacent matches |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | The web server's `application/json` content type, which `str()` corrupts on the host. Other tests of JSON answers do not check the type |
+| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | The display menu's access point clone, and the intro's first row, garbled by `str()` |
+| [#68](https://github.com/darthjee/esp8266_deauther/issues/68) | A `displayTimeout` of 0 turns the display off |
+| [#69](https://github.com/darthjee/esp8266_deauther/issues/69) | No button leaves the button test screen |
 | [#72](https://github.com/darthjee/esp8266_deauther/issues/72) | The `.lang` check for `cn.lang`, `cs.lang`, `nl.lang`, `pl.lang` and `th.lang` |
 | [#79](https://github.com/darthjee/esp8266_deauther/issues/79) | A `.gz` path requested directly gets the wrong content type |
 | [#82](https://github.com/darthjee/esp8266_deauther/issues/82) | `settings::reset()` does not apply the autosave defaults |
@@ -278,7 +310,7 @@ A test that runs into a known bug is written for the correct behavior and left p
 | [#149](https://github.com/darthjee/esp8266_deauther/issues/149) | An unknown scan mode leaves the scan running |
 | [#150](https://github.com/darthjee/esp8266_deauther/issues/150) | `scan.json` does not escape station names |
 | [#151](https://github.com/darthjee/esp8266_deauther/issues/151) | The captive portal option of `startap -cp` has no effect |
-| [#153](https://github.com/darthjee/esp8266_deauther/issues/153) | Starting an attack while another runs leaves no attack active |
+| [#153](https://github.com/darthjee/esp8266_deauther/issues/153) | Starting an attack while another runs leaves no attack active, from the command line or the display menu |
 | [#154](https://github.com/darthjee/esp8266_deauther/issues/154) | `send deauth`, `beacon` and `probe` accept an invalid MAC address and transmit |
 | [#155](https://github.com/darthjee/esp8266_deauther/issues/155) | `startap` names the wrong invalid parameter |
 | [#156](https://github.com/darthjee/esp8266_deauther/issues/156) | `screen mode` with an unknown mode reports a change |
@@ -286,5 +318,9 @@ A test that runs into a known bug is written for the correct behavior and left p
 | [#158](https://github.com/darthjee/esp8266_deauther/issues/158) | `remove ssid` names the wrong SSID |
 | [#159](https://github.com/darthjee/esp8266_deauther/issues/159) | `get ip` prints `true` |
 | [#160](https://github.com/darthjee/esp8266_deauther/issues/160) | `set macSt`, `macAP` and `ip` report success for an invalid value |
+| [#162](https://github.com/darthjee/esp8266_deauther/issues/162) | Removing the last access point, station or name keeps its detail menu open |
+| [#163](https://github.com/darthjee/esp8266_deauther/issues/163) | Holding A to remove an SSID moves the cursor up |
+| [#164](https://github.com/darthjee/esp8266_deauther/issues/164) | `screen off` is undone after a recent button press |
+| [#165](https://github.com/darthjee/esp8266_deauther/issues/165) | The button test screen swaps the A and B labels |
 
 > Folded from spec `docs/agents/specs/component-tests/specs.md` by #60.
