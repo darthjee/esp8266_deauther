@@ -41,9 +41,14 @@ GoogleTest tests cover the firmware logic that does not need the radio or the di
 ### Layout and tools
 
 - `tests/firmware/` holds the tests, one file per component, the CMake project and the stand-ins in `support/`. It is outside the sketch folder, so `arduino-cli` never compiles it.
-- `CMakeLists.txt` has three targets: the Arduino host library, the firmware library and the tests. `FetchContent` downloads GoogleTest **1.18.0** and the `deauther:esp8266` **2.7.5** package, both checked by SHA-256.
+- `CMakeLists.txt` builds the Arduino host library, the firmware library, the main test executable (`firmware_tests`) and one executable per [LED variant](#led-variants). `FetchContent` downloads GoogleTest **1.18.0** and the `deauther:esp8266` **2.7.5** package, both checked by SHA-256.
 - The Arduino types (`String`, `Print`, `Stream`, `FS`, LittleFS in memory) are the real code and host mocks of that package, never copied into the repository or rewritten by hand: `String` has details that are easy to get wrong.
-- The only stand-ins are the fake `WiFi` (`ESP8266WiFi.h`, whose networks each test sets), the SDK functions `functions.h` calls (`user_interface.h`), and a prelude header included before every file, which replaces the package's `mock.h`.
+- The hand-written stand-ins are in `support/`:
+  - the fake `WiFi` (`ESP8266WiFi.h`, whose networks each test sets), the SDK functions `functions.h` calls (`user_interface.h`), and a prelude header included before every file, which replaces the package's `mock.h`;
+  - an in-memory `EEPROM.h`, which keeps its content until a test clears it and counts commits. The package's own mock is not used, since its `get()`/`put()` ignore the address;
+  - `pins.h`, with `pinMode`, `digitalWrite`, `analogWrite` and `analogWriteRange` recording their calls;
+  - an empty `config.h`, which the sketch's `debug.h` includes;
+  - for the LED tests, the parts of `Attack` and `Scan` that `led.cpp` uses (`scan_attack.{h,cpp}`, driven by test flags) and fakes of the NeoPixel, DotStar and MY92xx libraries (`support/led/`).
 - The sources are compiled with `-funsigned-char`, as on the ESP8266, and the sketch folder is searched last (`-idirafter`), so its `debug.h` does not hide the package's one.
 - Sanitizers are off by default and enabled with the `FIRMWARE_TESTS_SANITIZE` CMake option. Leave them off until [#67](https://github.com/darthjee/esp8266_deauther/issues/67) is fixed, or out-of-bounds accesses abort the test binary.
 - CI runs the default 64-bit build on Linux. The same commands also run on macOS, where `NamesEditTest.ReplaceOverwritesEveryField` currently fails.
@@ -56,10 +61,28 @@ GoogleTest tests cover the firmware logic that does not need the radio or the di
 - `Clock`.
 - The helpers in `functions.h`. `setWifiChannel` and `setOutputPower` are only compiled.
 - `Names`, `SSIDs` and `Stations`, against the fake `WiFi`. `Accesspoints` is compiled for them but has no tests of its own.
+- `settings`: `load()`, `reset()`, `save()`, `print()`, the content of `/settings.json`, and the getters and setters.
+- `EEPROMHelper`: saving and loading objects, the boot counter and `format()`.
+- `led`: `setup()` and `setColor()` for every driver, and `update()` and `setMode()` ([LED variants](#led-variants)).
 
-`Attack`, `Scan`, `wifi`, `DisplayUI`, `CLI`, `led`, `settings` and the two sketches (`.ino`) have no unit tests: they are only compiled by the [firmware build](#firmware-build).
+`Attack`, `Scan`, `wifi`, `DisplayUI`, `CLI` and the two sketches (`.ino`) have no unit tests: they are only compiled by the [firmware build](#firmware-build).
 
 The firmware sources are tested as they are. A small extraction is acceptable when something cannot be tested otherwise, if behavior does not change.
+
+### LED variants
+
+`led.cpp` selects its driver at compile time, so `add_led_test()` in `CMakeLists.txt` builds it into one executable per variant, with that variant's defines. CTest prefixes each test with the variant's name, and `gcovr` merges the coverage of all of them.
+
+| Variant | Selected with | Tests |
+| --- | --- | --- |
+| `none` | `NODEMCU` | `led_none_test.cpp` |
+| `digital`, `digital_anode` | `DSTIKE_DEAUTHER_OLED`, with `LED_ANODE` false and true | `led_digital_test.cpp` |
+| `rgb`, `rgb_anode` | `LED_RGB` and three pins, with `LED_ANODE` false and true (no board uses it) | `led_rgb_test.cpp` |
+| `neopixel` | `DSTIKE_D_DUINO_B_V5_LED_RING` | `led_neopixel_test.cpp`, including the mode selection of `update()` and `setMode()` |
+| `dotstar` | `MALTRONICS` | `led_dotstar_test.cpp` |
+| `my92xx` | `LYASI_7W_E27_LAMP` | `led_my92_test.cpp` |
+
+`led.cpp` includes the LED libraries by quoted relative path, which an include path cannot replace. Each fake is force-included (`-include`) and defines the real header's include guard, so the real header is skipped.
 
 ### Files no test compiles
 
@@ -193,5 +216,10 @@ A test that runs into a known bug is written for the correct behavior and left p
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `str()`, `keyword()` and `searchVendor()` access memory out of bounds |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `Stations::remove(ssid)` skips adjacent matches |
 | [#72](https://github.com/darthjee/esp8266_deauther/issues/72) | The `.lang` check for `cn.lang`, `cs.lang`, `nl.lang`, `pl.lang` and `th.lang` |
+| [#82](https://github.com/darthjee/esp8266_deauther/issues/82) | `settings::reset()` does not apply the autosave defaults |
+| [#97](https://github.com/darthjee/esp8266_deauther/issues/97) | `led::setup()` and `led::setColor()` never drive MY92xx LEDs |
+| [#142](https://github.com/darthjee/esp8266_deauther/issues/142) | A quote or backslash in the SSID or password makes `/settings.json` invalid |
+| [#143](https://github.com/darthjee/esp8266_deauther/issues/143) | `settings::print()` alters an SSID or password with commas, braces or quotes |
+| [#144](https://github.com/darthjee/esp8266_deauther/issues/144) | A disabled digital LED (`LED_ANODE` false) is not turned off after boot |
 
 > Folded from spec `docs/agents/specs/component-tests/specs.md` by #60.
