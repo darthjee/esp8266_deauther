@@ -196,8 +196,8 @@ jobs:
       - upload_codacy_coverage:
           report: tests/web_interface/coverage/lcov.info
 
-  # Tests the Python utilities (utils/web_converter, utils/vendor_list_updater)
-  # with pytest (tests/utils).
+  # Tests the Python utilities (utils/web_converter, utils/vendor_list_updater,
+  # utils/arduino-cli-compile.py) with pytest (tests/utils).
   # See docs/agents/testing.md#python-utilities.
   utils_tests:
     docker:

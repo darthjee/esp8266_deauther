@@ -30,7 +30,7 @@
 |--------------|-------------|-------|
 | `firmware/` | GoogleTest tests for the firmware logic that does not need the radio or the display, with a CMake project and a host build of the real Arduino code. The build folder, `tests/firmware/build/`, is never committed. | `firmware` |
 | `web_interface/` | ESLint and Jasmine/jsdom specs for the web interface's served scripts (`web_interface/js/*.js`) and the `.lang` translation files, with a committed `yarn.lock`. `node_modules/` and the generated coverage folders are never committed. | `web` |
-| `utils/` | pytest tests for the Python utilities: `web_converter/` for `utils/web_converter/`, `vendor_list_updater/` for `utils/vendor_list_updater/`. | Each subfolder belongs to the agent that owns the utility: `web` for the web converter, `firmware` for the vendor list updater. The shared root files (`conftest.py`, `pytest.ini`, `requirements.txt`) belong to `architect` |
+| `utils/` | pytest tests for the Python utilities: `web_converter/` for `utils/web_converter/`, `vendor_list_updater/` for `utils/vendor_list_updater/`, `compile_script/` for `utils/arduino-cli-compile.py`. | Each subfolder belongs to the agent that owns the utility: `web` for the web converter, `firmware` for the vendor list updater and the compile script. The shared root files (`conftest.py`, `pytest.ini`, `requirements.txt`, `.coveragerc`) belong to `architect` |
 
 The `tests/` root itself belongs to `architect`. See [Testing](testing.md) for what the tests cover.
 

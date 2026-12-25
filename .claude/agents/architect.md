@@ -11,7 +11,7 @@ You are the architect and coordinator for the ESP8266 Deauther project — a per
 - `docs/agents/` — all project documentation
 - `.claude/`, `.github/` and `.circleci/` — agent configuration, templates and workflows
 - Root-level files: `README.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE`, `serialcommands.md`, `settings.md`, `.gitignore`
-- `tests/` (the root itself) — shared test layout and tooling that spans multiple agents, including `tests/utils/`'s shared root files (`conftest.py`, `pytest.ini`, `requirements.txt`)
+- `tests/` (the root itself) — shared test layout and tooling that spans multiple agents, including `tests/utils/`'s shared root files (`conftest.py`, `pytest.ini`, `requirements.txt`, `.coveragerc`)
 - Cross-cutting decisions that span multiple layers
 - Coordination of the other specialist agents
 
@@ -21,7 +21,7 @@ Delegate implementation, exploration, and planning work to the right agent. Neve
 
 | Agent | Scope |
 |-------|-------|
-| `firmware` | `esp8266_deauther/` (except generated web files), `Reset_Sketch/`, `arduino-cli.yaml`, `utils/arduino-cli-compile.py`, `utils/vendor_list_updater/`, `tests/firmware/` — Arduino C++ firmware, its build tools and its unit tests |
+| `firmware` | `esp8266_deauther/` (except generated web files), `Reset_Sketch/`, `arduino-cli.yaml`, `utils/arduino-cli-compile.py`, `utils/vendor_list_updater/`, `tests/firmware/`, `tests/utils/vendor_list_updater/`, `tests/utils/compile_script/` — Arduino C++ firmware, its build tools and their tests |
 | `web` | `web_interface/`, `utils/web_converter/`, `utils/old_web_converter/`, `esp8266_deauther/webfiles.h`, `esp8266_deauther/data/web/` — web interface and its converters |
 | `font-helper` | `utils/font_helper/` — Ruby tool that generates display fonts |
 
