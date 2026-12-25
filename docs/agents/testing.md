@@ -48,6 +48,7 @@ GoogleTest tests cover the firmware logic that does not need the radio or the di
 - Sanitizers are off by default and enabled with the `FIRMWARE_TESTS_SANITIZE` CMake option. Leave them off until [#67](https://github.com/darthjee/esp8266_deauther/issues/67) is fixed, or out-of-bounds accesses abort the test binary.
 - CI runs the default 64-bit build on Linux. The same commands also run on macOS, where `NamesEditTest.ReplaceOverwritesEveryField` currently fails.
 - `.claude/scripts/check_firmware_tests.sh` builds in `tests/firmware/build/` and runs CTest, with coverage from `gcovr` when it is installed: a text summary, and a Cobertura report in `coverage/firmware/cobertura.xml` that leaves out the third-party libraries in `esp8266_deauther/src/`. A `gcovr` failure fails the script. See [Coverage reporting](#coverage-reporting).
+- `report/unlisted_files.py` completes that report with the [files no test compiles](#files-no-test-compiles). The script first runs its tests (`report/test_unlisted_files.py`, Python `unittest`, standard library only), with or without `gcovr`.
 
 ### What is tested
 
@@ -56,9 +57,20 @@ GoogleTest tests cover the firmware logic that does not need the radio or the di
 - The helpers in `functions.h`. `setWifiChannel` and `setOutputPower` are only compiled.
 - `Names`, `SSIDs` and `Stations`, against the fake `WiFi`. `Accesspoints` is compiled for them but has no tests of its own.
 
-`Attack`, `Scan`, `wifi`, `DisplayUI`, `CLI` and `led` have no unit tests: they are only compiled by the [firmware build](#firmware-build).
+`Attack`, `Scan`, `wifi`, `DisplayUI`, `CLI`, `led`, `settings` and the two sketches (`.ino`) have no unit tests: they are only compiled by the [firmware build](#firmware-build).
 
 The firmware sources are tested as they are. A small extraction is acceptable when something cannot be tested otherwise, if behavior does not change.
+
+### Files no test compiles
+
+`gcovr` only reports the files the tests compile, so the others would be missing instead of uncovered. The coverage report therefore lists every first-party firmware source, the uncompiled ones at 0%:
+
+- every `.cpp` and `.ino` of `esp8266_deauther/` and `Reset_Sketch/`, and every header there with function bodies;
+- never `esp8266_deauther/src/`, `webfiles.h`, `oui.h` or a header with only declarations.
+
+The files are discovered, so a new source appears on its own. `gcovr` writes the real data to a JSON tracefile, `unlisted_files.py` writes a second one for the files missing from it, and `gcovr` merges both.
+
+The line counts of the uncompiled files are approximate: every line counts except blank, comment-only, preprocessor and brace or punctuation-only lines. Once a test compiles a file, the real `gcovr` data replaces the approximation, and its line count changes.
 
 ### CI job
 
