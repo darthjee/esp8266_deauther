@@ -41,7 +41,7 @@ CircleCI runs a `test` workflow on every branch and tag. Its `font_helper_tests`
 | Modified folder | Command |
 | --- | --- |
 | `esp8266_deauther/`, `Reset_Sketch/` | `.claude/scripts/check_firmware.sh` (needs `arduino-cli` 1.6.1 and the `deauther:esp8266` 2.7.5 package, matching what CI installs) and `.claude/scripts/check_firmware_tests.sh` (needs CMake 3.20 and a C++17 compiler; `gcovr` optional), since firmware changes can break the tests |
-| `tests/firmware/` | `.claude/scripts/check_firmware_tests.sh` (needs CMake 3.20 and a C++17 compiler; `gcovr` optional) |
+| `tests/firmware/` | `.claude/scripts/check_firmware_tests.sh` (needs CMake 3.20 and a C++17 compiler; `gcovr` optional), or in Docker: `docker compose -f tests/firmware/docker-compose.yml run --rm firmware_tests` |
 | `web_interface/` | `.claude/scripts/check_web_interface.sh` (needs Yarn, with `tests/web_interface/node_modules/` installed via `yarn install --frozen-lockfile` from `tests/web_interface/`). Also run the web converter, then `.claude/scripts/check_firmware.sh`, since the generated web files must stay up to date |
 | `tests/web_interface/` | `.claude/scripts/check_web_interface.sh` (needs Yarn, with `tests/web_interface/node_modules/` installed via `yarn install --frozen-lockfile` from `tests/web_interface/`) |
 | `utils/web_converter/`, `utils/vendor_list_updater/`, `utils/arduino-cli-compile.py`, `tests/utils/` | `.claude/scripts/check_utils.sh` (installs `tests/utils/requirements.txt` itself; no separate setup needed) |
