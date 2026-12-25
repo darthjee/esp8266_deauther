@@ -152,6 +152,8 @@ Each test job writes one report, at a path relative to the repository root:
 | `utils_tests` | Python utilities | `coverage/utils/lcov.info` | LCOV |
 | `font_helper_tests` | [Font helper](functionalities/font-helper.md) | `utils/font_helper/coverage/lcov.info` | LCOV |
 
+The font helper's report lists every `.rb` file of `utils/font_helper/`, including the ones no spec loads, except those under `spec/` and the one-off generator `fonts/random/generate.rb`. Installed gems are left out, and a new file appears on its own.
+
 The paths inside a report are relative to the repository root, or absolute, in which case CI strips the checkout root before uploading. The font helper's formatter (`spec/support/absolute_lcov_formatter.rb`) writes absolute paths, because the gem's own paths are relative to `utils/font_helper/`.
 
 The scripts in `.claude/scripts/` and the local specs need no Codacy token: only CI uploads.
