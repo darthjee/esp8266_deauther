@@ -36,12 +36,12 @@ The `firmware_build` job compiles the firmware and the reset sketch, so a change
 
 ## Firmware unit tests
 
-GoogleTest tests cover the firmware logic that does not need the radio or the display. They are compiled and run on the host machine, without a board.
+GoogleTest tests cover the firmware logic that does not need the display, with the radio and the web server faked. They are compiled and run on the host machine, without a board.
 
 ### Layout and tools
 
 - `tests/firmware/` holds the tests, one file per component, the CMake project and the stand-ins in `support/`. It is outside the sketch folder, so `arduino-cli` never compiles it.
-- `CMakeLists.txt` builds the Arduino host library, the firmware library, the main test executable (`firmware_tests`) and one executable per [LED variant](#led-variants). `FetchContent` downloads GoogleTest **1.18.0** and the `deauther:esp8266` **2.7.5** package, both checked by SHA-256.
+- `CMakeLists.txt` builds the Arduino host library, the firmware library, the main test executable (`firmware_tests`), the [radio test executable](#radio-tests) (`radio_tests`) and one executable per [LED variant](#led-variants). `FetchContent` downloads GoogleTest **1.18.0** and the `deauther:esp8266` **2.7.5** package, both checked by SHA-256.
 - The Arduino types (`String`, `Print`, `Stream`, `FS`, LittleFS in memory) are the real code and host mocks of that package, never copied into the repository or rewritten by hand: `String` has details that are easy to get wrong.
 - The hand-written stand-ins are in `support/`:
   - the fake `WiFi` (`ESP8266WiFi.h`, whose networks each test sets), the SDK functions `functions.h` calls (`user_interface.h`), and a prelude header included before every file, which replaces the package's `mock.h`;
@@ -65,9 +65,31 @@ GoogleTest tests cover the firmware logic that does not need the radio or the di
 - `EEPROMHelper`: saving and loading objects, the boot counter and `format()`.
 - `led`: `setup()` and `setColor()` for every driver, and `update()` and `setMode()` ([LED variants](#led-variants)).
 
-`Attack`, `Scan`, `wifi`, `DisplayUI`, `CLI` and the two sketches (`.ino`) have no unit tests: they are only compiled by the [firmware build](#firmware-build).
+- `Attack`, `Scan` and `wifi` ([Radio tests](#radio-tests)).
+
+`DisplayUI`, `CLI` and the two sketches (`.ino`) have no unit tests: they are only compiled by the [firmware build](#firmware-build).
 
 The firmware sources are tested as they are. A small extraction is acceptable when something cannot be tested otherwise, if behavior does not change.
+
+### Radio tests
+
+`radio_tests` compiles the real `Attack.cpp`, `Scan.cpp` and `wifi.cpp` with the `NODEMCU` define and links them with the firmware library. The three stay out of that library, because the LED executables define parts of `Attack` and `Scan` themselves. The package's `libraries/Wire` is on its include path, since `CLI.h` leads to `Wire.h`.
+
+On top of the stand-ins above, it uses these from `support/`:
+
+- the fake `WiFi` records the radio calls and takes a settable scan result, and the SDK stand-ins record the sent frames, the channel and the TX power;
+- `radio_fakes.h`: the recorded frames, send failures and `fake::reset()`;
+- `ESP8266WebServer.h` (keeps the registered handlers, so a test can call each route, and records the responses), `DNSServer.h`, `ESP8266mDNS.h`, `WiFiClient.h`, and `IPAddress.h`, since the package's one does not compile on the host;
+- `radio_globals.{h,cpp}`: `attack`, `scan` and `CLI`, the only faked firmware class, which records the commands `exec()` receives;
+- `radio_fixture.h`: the shared fixture. It replaces the target lists instead of calling `removeAll()`, because of [#67](https://github.com/darthjee/esp8266_deauther/issues/67).
+
+The tests (`attack_test.cpp`, `scan_test.cpp`, `wifi_test.cpp`) cover:
+
+- `Attack`: starting, stopping and the timeout, the packet rates of each mode, targeting, channel handling, send failures, the deauth, disassociate, beacon and probe frames, and the status output;
+- `Scan`: the modes and their transitions, the sniffer, packet statistics and channel hopping, `save()`, counting, selection and printing;
+- `wifi`: the AP settings' validation, starting and stopping the AP, the routes, the web and language files from PROGMEM and from LittleFS, content types, and the not-found and captive portal answers. The real `webfiles.h` is compared with what is served.
+
+Not covered: the failures of the writes `Scan::save()` appends after the first one, and `deauthAP()` and `deauthName()` with an invalid index, which would read a null pointer.
 
 ### LED variants
 
@@ -215,11 +237,19 @@ A test that runs into a known bug is written for the correct behavior and left p
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList::moveToEnd()` on a single-item list |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `str()`, `keyword()` and `searchVendor()` access memory out of bounds |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `Stations::remove(ssid)` skips adjacent matches |
+| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | The web server's `application/json` content type, which `str()` corrupts on the host. Other tests of JSON answers do not check the type |
 | [#72](https://github.com/darthjee/esp8266_deauther/issues/72) | The `.lang` check for `cn.lang`, `cs.lang`, `nl.lang`, `pl.lang` and `th.lang` |
+| [#79](https://github.com/darthjee/esp8266_deauther/issues/79) | A `.gz` path requested directly gets the wrong content type |
 | [#82](https://github.com/darthjee/esp8266_deauther/issues/82) | `settings::reset()` does not apply the autosave defaults |
 | [#97](https://github.com/darthjee/esp8266_deauther/issues/97) | `led::setup()` and `led::setColor()` never drive MY92xx LEDs |
 | [#142](https://github.com/darthjee/esp8266_deauther/issues/142) | A quote or backslash in the SSID or password makes `/settings.json` invalid |
 | [#143](https://github.com/darthjee/esp8266_deauther/issues/143) | `settings::print()` alters an SSID or password with commas, braces or quotes |
 | [#144](https://github.com/darthjee/esp8266_deauther/issues/144) | A disabled digital LED (`LED_ANODE` false) is not turned off after boot |
+| [#146](https://github.com/darthjee/esp8266_deauther/issues/146) | `/list` returns garbage and invalid JSON |
+| [#147](https://github.com/darthjee/esp8266_deauther/issues/147) | With `attack_all_ch`, channel 0 is used and channel 11 never is |
+| [#148](https://github.com/darthjee/esp8266_deauther/issues/148) | A probe request keeps the end of a longer SSID |
+| [#149](https://github.com/darthjee/esp8266_deauther/issues/149) | An unknown scan mode leaves the scan running |
+| [#150](https://github.com/darthjee/esp8266_deauther/issues/150) | `scan.json` does not escape station names |
+| [#151](https://github.com/darthjee/esp8266_deauther/issues/151) | The captive portal option of `startap -cp` has no effect |
 
 > Folded from spec `docs/agents/specs/component-tests/specs.md` by #60.
