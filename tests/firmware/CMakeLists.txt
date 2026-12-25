@@ -132,6 +132,7 @@ add_executable(radio_tests
   "${SUPPORT}/radio_globals.cpp"
   attack_test.cpp
   scan_test.cpp
+  wifi_test.cpp
 )
 target_compile_definitions(radio_tests PRIVATE NODEMCU)
 # CLI.h includes DisplayUI.h, which includes Wire.h.

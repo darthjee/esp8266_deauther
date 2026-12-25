@@ -89,10 +89,12 @@ class RadioTest : public ::testing::Test {
 
       settings::reset();
       if (scan.isScanning()) scan.stop();
-      accesspoints.removeAll();
-      stations.removeAll();
-      names.removeAll();
-      ssids.removeAll();
+      // New lists rather than removeAll(): adding to a list whose only item was
+      // removed writes to freed memory (#67). The old items are leaked.
+      accesspoints = Accesspoints();
+      stations     = Stations();
+      names        = Names();
+      ssids        = SSIDs();
 
       fake::reset();
       wifi_channel = 1;
