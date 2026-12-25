@@ -150,3 +150,7 @@ Fixing these is tracked in separate issues:
 - [#68](https://github.com/darthjee/esp8266_deauther/issues/68): `settings.md` says `displayTimeout` 0 disables the timeout. In `DisplayUI::update()` a value of 0 makes the display turn off right away and wake only through `screen on`.
 - [#69](https://github.com/darthjee/esp8266_deauther/issues/69): no button leaves the button test screen.
 - [#62](https://github.com/darthjee/esp8266_deauther/issues/62): B does not leave the clock display screens.
+- [#162](https://github.com/darthjee/esp8266_deauther/issues/162): removing the last access point, station or name keeps its detail menu open, and crashes for a station.
+- [#163](https://github.com/darthjee/esp8266_deauther/issues/163): holding A to remove an SSID moves the cursor up.
+- [#164](https://github.com/darthjee/esp8266_deauther/issues/164): `screen off` is undone after a recent button press.
+- [#165](https://github.com/darthjee/esp8266_deauther/issues/165): the button test screen swaps the A and B labels.

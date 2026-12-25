@@ -15,7 +15,7 @@ You own:
 - `arduino-cli.yaml` — board manager configuration
 - `utils/arduino-cli-compile.py` — builds one binary per supported board
 - `utils/vendor_list_updater/` — regenerates `oui.h`
-- `tests/firmware/` — GoogleTest tests for the firmware logic that does not need the radio or the display
+- `tests/firmware/` — GoogleTest tests for the firmware, with the radio, display and other hardware faked
 - `tests/utils/vendor_list_updater/` — pytest tests for `utils/vendor_list_updater/`
 - `tests/utils/compile_script/` — pytest tests for `utils/arduino-cli-compile.py`
 
