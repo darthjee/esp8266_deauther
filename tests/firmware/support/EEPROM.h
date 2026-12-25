@@ -31,17 +31,11 @@ class EEPROMClass {
       return true;
     }
 
+    // T may be const: EEPROMHelper::getObject() takes a const reference and
+    // still expects it to be filled, as it is with the core's `EEPROMClass`.
     template<typename T>
     T& get(int address, T& t) {
       if (inRange(address, sizeof(T))) memcpy((void*)&t, content + address, sizeof(T));
-      return t;
-    }
-
-    // EEPROMHelper::getObject() takes a const reference and still expects it
-    // to be filled, as it is with the core's `EEPROMClass`.
-    template<typename T>
-    const T& get(int address, const T& t) {
-      get(address, const_cast<T&>(t));
       return t;
     }
 

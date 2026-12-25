@@ -95,6 +95,7 @@ add_library(firmware STATIC
   "${ESP8266_DEAUTHER_DIR}/Accesspoints.cpp"
   "${ESP8266_DEAUTHER_DIR}/Names.cpp"
   "${ESP8266_DEAUTHER_DIR}/SSIDs.cpp"
+  "${ESP8266_DEAUTHER_DIR}/settings.cpp"
   "${ESP8266_DEAUTHER_DIR}/Stations.cpp"
   "${SUPPORT}/target_lists.cpp"
 )
@@ -113,6 +114,8 @@ add_executable(firmware_tests
   names_test.cpp
   ssids_test.cpp
   stations_test.cpp
+  settings_test.cpp
+  eeprom_helper_test.cpp
 )
 
 target_link_libraries(firmware_tests PRIVATE firmware GTest::gtest_main)
