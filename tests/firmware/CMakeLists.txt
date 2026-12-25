@@ -152,6 +152,7 @@ add_executable(cli_tests
   "${SUPPORT}/radio_globals.cpp"
   "${SUPPORT}/cli_fakes.cpp"
   "${SUPPORT}/oled_fakes.cpp"
+  "${SUPPORT}/wire_fakes.cpp"
   cli_input_test.cpp
   cli_attack_test.cpp
   cli_lists_test.cpp
@@ -201,3 +202,58 @@ add_led_test(rgb_anode led_rgb_test.cpp DEFINES ${ANALOG_PINS} LED_ANODE=true)
 add_led_test(neopixel led_neopixel_test.cpp DEFINES DSTIKE_D_DUINO_B_V5_LED_RING FAKE neopixel.h)
 add_led_test(dotstar led_dotstar_test.cpp DEFINES MALTRONICS FAKE dotstar.h)
 add_led_test(my92xx led_my92_test.cpp DEFINES LYASI_7W_E27_LAMP FAKE my92xx.h)
+
+# DisplayUI.cpp is compiled once per variant of the options that change it, with
+# the real modules its menus drive and the real button library. Neither board
+# has a button B (A_config.h gives it 255, which is never read), so one is
+# added on pin 3, which neither board uses.
+set(BUTTON_DIR "${ESP8266_DEAUTHER_DIR}/src/SimpleButton")
+# Button.cpp labels its cases `e->MODE::PUSHED`, which the board's GCC accepts
+# and Clang does not. A copy with `Event::PUSHED`, the same constants, is built
+# instead of the vendored file.
+set(BUTTON_SOURCE "${BUTTON_DIR}/Buttons/Button.cpp")
+set(BUTTON_COPY "${CMAKE_CURRENT_BINARY_DIR}/Button.cpp")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${BUTTON_SOURCE}")
+file(READ "${BUTTON_SOURCE}" button_code)
+string(REPLACE "case e->MODE::" "case Event::" button_code "${button_code}")
+string(REPLACE "\"../SimpleButton.h\"" "\"src/SimpleButton/SimpleButton.h\"" button_code "${button_code}")
+file(CONFIGURE OUTPUT "${BUTTON_COPY}" CONTENT "${button_code}" @ONLY)
+# Comes after prelude.h, so Arduino.h is already declared.
+set_source_files_properties("${BUTTON_COPY}" PROPERTIES
+  COMPILE_OPTIONS "-include${SUPPORT}/button_host.h"
+)
+
+function(add_display_test name)
+  cmake_parse_arguments(DISPLAY "" "" "DEFINES" ${ARGN})
+
+  set(target ${name}_test)
+
+  add_executable(${target}
+    "${ESP8266_DEAUTHER_DIR}/DisplayUI.cpp"
+    "${ESP8266_DEAUTHER_DIR}/Attack.cpp"
+    "${ESP8266_DEAUTHER_DIR}/Scan.cpp"
+    "${ESP8266_DEAUTHER_DIR}/wifi.cpp"
+    "${BUTTON_COPY}"
+    "${BUTTON_DIR}/Buttons/ButtonPullup.cpp"
+    "${BUTTON_DIR}/Events/ClickEvent.cpp"
+    "${BUTTON_DIR}/Events/DoubleclickEvent.cpp"
+    "${BUTTON_DIR}/Events/Event.cpp"
+    "${BUTTON_DIR}/Events/HoldEvent.cpp"
+    "${BUTTON_DIR}/Events/PushEvent.cpp"
+    "${BUTTON_DIR}/Events/ReleaseEvent.cpp"
+    "${SUPPORT}/functions_support.cpp"
+    "${SUPPORT}/radio_globals.cpp"
+    "${SUPPORT}/fake_cli.cpp"
+    "${SUPPORT}/display_fakes.cpp"
+    "${SUPPORT}/rtc_fakes.cpp"
+    "${SUPPORT}/wire_fakes.cpp"
+    display_menu_test.cpp
+  )
+  target_compile_definitions(${target} PRIVATE BUTTON_B=3 ${DISPLAY_DEFINES})
+  target_include_directories(${target} PRIVATE "${arduino_core_SOURCE_DIR}/libraries/Wire")
+  target_link_libraries(${target} PRIVATE firmware GTest::gtest_main)
+  gtest_discover_tests(${target} TEST_PREFIX "${name}.")
+endfunction()
+
+add_display_test(display DEFINES DSTIKE_DEAUTHER_OLED)
+add_display_test(display_watch DEFINES DSTIKE_DEAUTHER_WATCH_V2)
