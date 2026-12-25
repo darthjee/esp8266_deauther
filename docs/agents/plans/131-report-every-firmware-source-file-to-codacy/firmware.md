@@ -11,7 +11,7 @@ A standard-library Python script generates a `gcovr` JSON tracefile with zero-hi
 ## Implementation Steps
 
 ### Step 1 — Write the script and its tests
-Add `tests/firmware/coverage/unlisted_files.py` (standard library only). Inputs: the repository root, the real tracefile and the output path.
+Add `tests/firmware/report/unlisted_files.py` (standard library only). Inputs: the repository root, the real tracefile and the output path.
 
 - Candidates: `.cpp` and `.ino` under `esp8266_deauther/` and `Reset_Sketch/`, plus headers there with function bodies, excluding `esp8266_deauther/src/`, `webfiles.h` and `oui.h`. Today the only header with bodies missing from the report is `EEPROMHelper.h`.
 - Skip every candidate the real tracefile already has.
@@ -31,8 +31,8 @@ In `.claude/scripts/check_firmware_tests.sh`, run the unit tests, then:
 The unit tests run even without `gcovr`; coverage is still skipped then. Update `docs/agents/testing.md` (firmware unit tests and coverage reporting), saying the line counts of uncompiled files are approximate.
 
 ## Files to Change
-- `tests/firmware/coverage/unlisted_files.py` — new
-- `tests/firmware/coverage/test_unlisted_files.py` — new
+- `tests/firmware/report/unlisted_files.py` — new
+- `tests/firmware/report/test_unlisted_files.py` — new
 - `.claude/scripts/check_firmware_tests.sh` — merge the tracefiles
 - `docs/agents/testing.md` — describe the behavior
 
@@ -41,5 +41,4 @@ The unit tests run even without `gcovr`; coverage is still skipped then. Update 
 
 ## Notes
 - `gcovr` is not installed locally; install it (for example in a virtual environment in a temporary folder) to check the merge, and confirm on the CI job, whose apt version may differ.
-- `.gitignore` must not exclude `tests/firmware/coverage/`; check it, since `coverage` is a common ignore pattern. Pick another folder name if it does.
 - Codacy lists both `.ino` files; confirm after merge that it accepts coverage for them.
