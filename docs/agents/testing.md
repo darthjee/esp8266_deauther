@@ -47,7 +47,7 @@ GoogleTest tests cover the firmware logic that does not need the radio or the di
 - The sources are compiled with `-funsigned-char`, as on the ESP8266, and the sketch folder is searched last (`-idirafter`), so its `debug.h` does not hide the package's one.
 - Sanitizers are off by default and enabled with the `FIRMWARE_TESTS_SANITIZE` CMake option. Leave them off until [#67](https://github.com/darthjee/esp8266_deauther/issues/67) is fixed, or out-of-bounds accesses abort the test binary.
 - CI runs the default 64-bit build on Linux. The same commands also run on macOS, where `NamesEditTest.ReplaceOverwritesEveryField` currently fails.
-- `.claude/scripts/check_firmware_tests.sh` builds in `tests/firmware/build/` and runs CTest, with coverage from `gcovr` when it is installed.
+- `.claude/scripts/check_firmware_tests.sh` builds in `tests/firmware/build/` and runs CTest, with coverage from `gcovr` when it is installed: a text summary, and a Cobertura report in `coverage/firmware/cobertura.xml` that leaves out the third-party libraries in `esp8266_deauther/src/`. A `gcovr` failure fails the script. See [Coverage reporting](#coverage-reporting).
 
 ### What is tested
 
@@ -74,7 +74,7 @@ ESLint and Jasmine check the web interface's scripts and translation files.
 
 - `tests/web_interface/` holds `package.json` and `yarn.lock` (Yarn), the ESLint 9 flat config, the Jasmine config, the harness (`spec/support/harness.js`) and the specs. It must stay out of `web_interface/`, because the web converter embeds every `.js`, `.html` and `.css` file it finds there.
 - The harness builds a jsdom page from the real HTML file and evaluates `site.js` and then the page's script in it, so the scripts stay plain browser scripts. `XMLHttpRequest` is stubbed: JSON and `.lang` requests return committed or spec-supplied data, and `run?cmd=` requests are recorded, which is what the specs assert for every action. Timers are driven by Jasmine's clock.
-- Coverage is printed by `c8`, which can attribute the evaluated scripts to their files; `nyc` cannot.
+- Coverage is printed by `c8`, which can attribute the evaluated scripts to their files; `nyc` cannot. It also writes an LCOV report to `tests/web_interface/coverage/lcov.info` ([Coverage reporting](#coverage-reporting)).
 - `.claude/scripts/check_web_interface.sh` runs the lint and the specs. It needs the dependencies installed with `yarn install --frozen-lockfile` from `tests/web_interface/`.
 - The five served scripts are frozen as far as linting goes: their existing problems are tolerated by a config block scoped to those files, with each deviation documented in `eslint.config.js`, instead of by editing them. All other JavaScript is linted with the strict recommended set.
 
@@ -109,7 +109,7 @@ tests/utils/
   vendor_list_updater/fixtures/manuf.sample
 ```
 
-The utilities have no third-party runtime dependency; only the tests need the two pinned packages. `.claude/scripts/check_utils.sh` installs them, runs pytest and prints coverage.
+The utilities have no third-party runtime dependency; only the tests need the two pinned packages. `.claude/scripts/check_utils.sh` installs them, runs pytest, prints coverage and writes an LCOV report to `coverage/utils/lcov.info` ([Coverage reporting](#coverage-reporting)).
 
 ### What is tested
 
@@ -124,6 +124,42 @@ The vendored `css_html_js_minify`, the superseded `utils/old_web_converter/` and
 `utils_tests`, on `darthjee/circleci_python:0.2.0`, installs the requirements and calls `.claude/scripts/check_utils.sh`. It fails on a failing test, including outdated generated files.
 
 > Folded from spec `docs/agents/specs/component-tests/specs.md` by #60.
+
+## Coverage reporting
+
+CircleCI reports the coverage of every test flow to Codacy, per commit and per pull request. No minimum is enforced.
+
+### Reports
+
+Each test job writes one report, at a path relative to the repository root:
+
+| CI job | Component | Report | Format |
+| --- | --- | --- | --- |
+| `firmware_tests` | Firmware | `coverage/firmware/cobertura.xml` | Cobertura |
+| `web_interface_checks` | Web interface | `tests/web_interface/coverage/lcov.info` | LCOV |
+| `utils_tests` | Python utilities | `coverage/utils/lcov.info` | LCOV |
+| `font_helper_tests` | [Font helper](functionalities/font-helper.md) | `utils/font_helper/coverage/lcov.info` | LCOV |
+
+The paths inside a report are relative to the repository root, or absolute, in which case CI strips the checkout root before uploading. The font helper's formatter (`spec/support/absolute_lcov_formatter.rb`) writes absolute paths, because the gem's own paths are relative to `utils/font_helper/`.
+
+The scripts in `.claude/scripts/` and the local specs need no Codacy token: only CI uploads.
+
+### Upload
+
+Codacy assembles a commit's coverage from partial reports, closed by one final call. `.circleci/config.yml` has two commands for it:
+
+- `upload_codacy_coverage` runs after the tests of each of the four jobs. It fails when the report is missing or empty, prints some of its paths and uploads it with `report --partial`.
+- `codacy_reporter` downloads Codacy's `get.sh` and runs the reporter, retrying up to 3 times. A persistent failure fails the job. The reporter binary is pinned with `CODACY_REPORTER_VERSION` and checksum-verified by `get.sh`; `get.sh` itself is not pinned.
+
+The `coverage_final` job sends `final` once every uploading job has passed. The `font_helper` job definition is shared with `font_helper_checks` (RuboCop), so only the job that sets `upload_coverage` uploads.
+
+### Token
+
+`CODACY_PROJECT_TOKEN` is an environment variable of the CircleCI project, never committed. A build from a fork without the token skips the upload with a message; on any other build a missing token fails the job.
+
+### Adding a test flow
+
+A new test flow must write its report, call `upload_codacy_coverage` in its job and be added to the `requires` of `coverage_final`.
 
 ## Pending tests
 
