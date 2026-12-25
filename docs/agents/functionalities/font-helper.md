@@ -141,7 +141,7 @@ Flips the characters at a list of codes top-to-bottom, in place. The list is `ar
 
 ### FlipHorizontally
 
-Flips the characters at a list of codes left-to-right, in place. Same argument shape and same silent no-op on an absent code as `FlipVertically`. It is the only one of the 13 commands with no spec under `utils/font_helper/spec/font_helper/command/`.
+Flips the characters at a list of codes left-to-right, in place. Same argument shape and same silent no-op on an absent code as `FlipVertically`.
 
 ```yaml
 - command: FlipHorizontally
@@ -245,4 +245,3 @@ The five folders under `utils/font_helper/fonts/` show two shapes of the pipelin
 
 - There is no automation installing a generated font into `OLEDDisplayFonts.h`, and nothing checks that the header still matches the script that produced it, so a font edited directly in the header can drift from `utils/font_helper/fonts/` silently. See [#103](https://github.com/darthjee/esp8266_deauther/issues/103).
 - Docker is required; there is no documented way to run the tool with a host Ruby install.
-- `FlipHorizontally` is the only one of the 13 commands with no spec under `utils/font_helper/spec/font_helper/command/`.

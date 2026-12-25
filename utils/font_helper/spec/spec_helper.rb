@@ -18,7 +18,11 @@ SimpleCov.formatter = SimpleCov::Formatter::MultiFormatter.new(
     AbsoluteLcovFormatter
   ]
 )
-SimpleCov.start
+SimpleCov.start do
+  track_files '**/*.rb'
+  add_filter %r{^/spec/}
+  add_filter '/fonts/random/generate.rb'
+end
 
 require 'securerandom'
 require 'pry-nav'
