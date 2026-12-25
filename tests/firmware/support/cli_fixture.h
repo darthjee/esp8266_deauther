@@ -16,6 +16,9 @@ class CliTest : public RadioTest {
   protected:
     void SetUp() override {
       RadioTest::SetUp();
+      // No attack is left running, and no packet statistics of another test.
+      attack = Attack();
+      scan   = Scan();
       Serial.setRxBufferSize(2048);
       wifi::begin();
       fake::reset();
@@ -50,8 +53,39 @@ class CliTest : public RadioTest {
       });
     }
 
+    // Runs the next queued command, if any, without printing the others.
+    std::string runQueued(int commands) {
+      std::string printed;
+
+      for (int i = 0; i < commands; i++) printed += update();
+      return printed;
+    }
+
+    static void writeText(const char* path, const char* content) {
+      File file = LittleFS.open(path, "w");
+
+      file.print(content);
+      file.close();
+    }
+
+    static String readText(const char* path) {
+      File file = LittleFS.open(path, "r");
+
+      if (!file) return String();
+
+      return file.readString();
+    }
+
     std::unique_ptr<CLI> console;
 };
+
+// How often `part` appears in `text`.
+inline size_t countOf(const std::string& text, const std::string& part) {
+  size_t count = 0;
+
+  for (size_t at = text.find(part); at != std::string::npos; at = text.find(part, at + part.size())) count++;
+  return count;
+}
 
 // True when `text` contains `part`.
 inline ::testing::AssertionResult Contains(const std::string& text, const std::string& part) {

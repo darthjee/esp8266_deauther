@@ -152,13 +152,17 @@ add_executable(cli_tests
   "${SUPPORT}/radio_globals.cpp"
   "${SUPPORT}/cli_fakes.cpp"
   "${SUPPORT}/oled_fakes.cpp"
-  cli_test.cpp
+  cli_input_test.cpp
+  cli_attack_test.cpp
+  cli_lists_test.cpp
+  cli_settings_test.cpp
+  cli_system_test.cpp
 )
 target_compile_definitions(cli_tests PRIVATE NODEMCU)
 target_include_directories(cli_tests PRIVATE "${arduino_core_SOURCE_DIR}/libraries/Wire")
 # Comes after prelude.h, so Arduino.h is already declared.
 set_source_files_properties("${ESP8266_DEAUTHER_DIR}/CLI.cpp" PROPERTIES
-  COMPILE_OPTIONS "-include${SUPPORT}/no_delay.h"
+  COMPILE_OPTIONS "-include${SUPPORT}/cli_host.h"
 )
 target_link_libraries(cli_tests PRIVATE firmware GTest::gtest_main)
 gtest_discover_tests(cli_tests)
