@@ -6,7 +6,7 @@
   "scripts": {
     "lint": "cd ../.. && tests/web_interface/node_modules/.bin/eslint --config tests/web_interface/eslint.config.js tests/web_interface web_interface/js/*.js",
     "test": "cd ../.. && tests/web_interface/node_modules/.bin/jasmine --config=tests/web_interface/spec/support/jasmine.json",
-    "coverage": "cd ../.. && tests/web_interface/node_modules/.bin/c8 --all --include 'web_interface/js/*.js' --reporter=text tests/web_interface/node_modules/.bin/jasmine --config=tests/web_interface/spec/support/jasmine.json"
+    "coverage": "cd ../.. && tests/web_interface/node_modules/.bin/c8 --all --include 'web_interface/js/*.js' --reporter=text --reporter=lcov --reports-dir tests/web_interface/coverage tests/web_interface/node_modules/.bin/jasmine --config=tests/web_interface/spec/support/jasmine.json"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

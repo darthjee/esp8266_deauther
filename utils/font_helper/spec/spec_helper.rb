@@ -4,6 +4,20 @@ lib = File.expand_path('../source', __dir__)
 $LOAD_PATH.unshift(lib) unless $LOAD_PATH.include?(lib)
 
 require 'simplecov'
+require 'simplecov-lcov'
+require_relative 'support/absolute_lcov_formatter'
+
+AbsoluteLcovFormatter.config do |config|
+  config.report_with_single_file = true
+  config.single_report_path = 'coverage/lcov.info'
+end
+
+SimpleCov.formatter = SimpleCov::Formatter::MultiFormatter.new(
+  [
+    SimpleCov::Formatter::HTMLFormatter,
+    AbsoluteLcovFormatter
+  ]
+)
 SimpleCov.start
 
 require 'securerandom'

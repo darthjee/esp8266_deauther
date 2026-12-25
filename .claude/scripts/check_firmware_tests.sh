@@ -24,7 +24,11 @@ fi
 ctest --test-dir "${BUILD_DIR}" --output-on-failure --no-tests=error
 
 if [ "${COVERAGE}" = "ON" ]; then
-  gcovr -r . --filter esp8266_deauther/ "${BUILD_DIR}" || true
+  # Cobertura report for CI (see docs/agents/testing.md#coverage-reporting).
+  # --xml is the spelling of --cobertura that older gcovr releases also accept.
+  mkdir -p coverage/firmware
+  gcovr -r . --filter esp8266_deauther/ --exclude esp8266_deauther/src/ \
+    --txt --xml coverage/firmware/cobertura.xml "${BUILD_DIR}"
 else
   echo "gcovr is not installed, coverage is skipped."
 fi
