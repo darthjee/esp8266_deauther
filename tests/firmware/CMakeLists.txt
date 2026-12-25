@@ -56,6 +56,8 @@ add_library(arduino_host STATIC
   "${HOST}/common/littlefs_mock.cpp"
   "${HOST}/common/MockUART.cpp"
   "${SUPPORT}/support.cpp"
+  "${SUPPORT}/EEPROM.cpp"
+  "${SUPPORT}/pins.cpp"
 )
 
 target_include_directories(arduino_host PUBLIC
