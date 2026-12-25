@@ -122,6 +122,21 @@ target_link_libraries(firmware_tests PRIVATE firmware GTest::gtest_main)
 
 gtest_discover_tests(firmware_tests)
 
+# Attack, Scan and wifi are kept out of the `firmware` library, because the LED
+# executables define parts of Attack and Scan themselves (scan_attack.cpp).
+add_executable(radio_tests
+  "${ESP8266_DEAUTHER_DIR}/Attack.cpp"
+  "${ESP8266_DEAUTHER_DIR}/Scan.cpp"
+  "${ESP8266_DEAUTHER_DIR}/wifi.cpp"
+  "${SUPPORT}/functions_support.cpp"
+  "${SUPPORT}/radio_globals.cpp"
+)
+target_compile_definitions(radio_tests PRIVATE NODEMCU)
+# CLI.h includes DisplayUI.h, which includes Wire.h.
+target_include_directories(radio_tests PRIVATE "${arduino_core_SOURCE_DIR}/libraries/Wire")
+target_link_libraries(radio_tests PRIVATE firmware GTest::gtest_main)
+gtest_discover_tests(radio_tests)
+
 # led.cpp selects its driver at compile time, so it is built into one test
 # executable per variant, with the variant's defines. FAKE is a fake of an LED
 # library, from support/led/, force-included in place of the vendored one.
