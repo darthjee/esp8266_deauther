@@ -121,3 +121,38 @@ add_executable(firmware_tests
 target_link_libraries(firmware_tests PRIVATE firmware GTest::gtest_main)
 
 gtest_discover_tests(firmware_tests)
+
+# led.cpp selects its driver at compile time, so it is built into one test
+# executable per variant, with the variant's defines. FAKE is a fake of an LED
+# library, from support/led/, force-included in place of the vendored one.
+function(add_led_test name source)
+  cmake_parse_arguments(LED "" "FAKE" "DEFINES" ${ARGN})
+
+  set(target led_${name}_test)
+
+  add_executable(${target}
+    ${source}
+    "${ESP8266_DEAUTHER_DIR}/led.cpp"
+    "${SUPPORT}/functions_support.cpp"
+    "${SUPPORT}/scan_attack.cpp"
+  )
+  target_compile_definitions(${target} PRIVATE ${LED_DEFINES})
+
+  if(LED_FAKE)
+    target_compile_options(${target} PRIVATE "-include${SUPPORT}/led/${LED_FAKE}")
+  endif()
+
+  target_link_libraries(${target} PRIVATE firmware GTest::gtest_main)
+  gtest_discover_tests(${target} TEST_PREFIX "${name}.")
+endfunction()
+
+set(ANALOG_PINS LED_RGB LED_PIN_R=12 LED_PIN_G=13 LED_PIN_B=14)
+
+add_led_test(none led_none_test.cpp DEFINES NODEMCU)
+add_led_test(digital led_digital_test.cpp DEFINES DSTIKE_DEAUTHER_OLED)
+add_led_test(digital_anode led_digital_test.cpp DEFINES DSTIKE_DEAUTHER_OLED LED_ANODE=true)
+add_led_test(rgb led_rgb_test.cpp DEFINES ${ANALOG_PINS} LED_ANODE=false)
+add_led_test(rgb_anode led_rgb_test.cpp DEFINES ${ANALOG_PINS} LED_ANODE=true)
+add_led_test(neopixel led_neopixel_test.cpp DEFINES DSTIKE_D_DUINO_B_V5_LED_RING FAKE neopixel.h)
+add_led_test(dotstar led_dotstar_test.cpp DEFINES MALTRONICS FAKE dotstar.h)
+add_led_test(my92xx led_my92_test.cpp DEFINES LYASI_7W_E27_LAMP FAKE my92xx.h)
