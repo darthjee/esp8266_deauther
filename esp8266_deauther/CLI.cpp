@@ -1113,12 +1113,12 @@ void CLI::runCommand(String input) {
     }
 
     // ===== LED ===== //
-    // led <r> <g> <b> [<brightness>]
+    // led <r> <g> <b>
     else if ((list->size() == 4) && eqlsCMD(0, CLI_LED)) {
         led::setColor(list->get(1).toInt(), list->get(2).toInt(), list->get(3).toInt());
     }
 
-    // led <#rrggbb> [<brightness>]
+    // led <#rrggbb>
     else if ((list->size() == 2) &&
              eqlsCMD(0, CLI_LED) && (list->get(1).charAt(0) == HASHSIGN)) {
         uint8_t c[3];
