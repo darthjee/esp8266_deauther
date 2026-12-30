@@ -85,7 +85,7 @@ On top of the stand-ins above, it uses these from `support/`:
 - `ESP8266WebServer.h` (keeps the registered handlers, so a test can call each route, and records the responses), `DNSServer.h`, `ESP8266mDNS.h`, `WiFiClient.h`, and `IPAddress.h`, since the package's one does not compile on the host;
 - `radio_globals.{h,cpp}`: `attack` and `scan`;
 - `fake_cli.cpp`: the fake `CLI`, the only faked firmware class of this executable, which records the commands `exec()` receives;
-- `radio_fixture.h`: the shared fixture. It replaces the target lists instead of calling `removeAll()`, because of [#67](https://github.com/darthjee/esp8266_deauther/issues/67).
+- `radio_fixture.h`: the shared fixture. It replaces the target lists instead of calling `removeAll()`, which also resets their flags.
 
 The tests (`attack_test.cpp`, `scan_test.cpp`, `wifi_test.cpp`) cover:
 
@@ -288,11 +288,7 @@ A test that runs into a known bug is written for the correct behavior and left p
 | [#62](https://github.com/darthjee/esp8266_deauther/issues/62) | Button B does not leave the clock display screens |
 | [#63](https://github.com/darthjee/esp8266_deauther/issues/63) | `Clock`'s random mode does not cache the text at 00:00:00 |
 | [#64](https://github.com/darthjee/esp8266_deauther/issues/64) | Without a real-time clock, the clock runs fast after boot |
-| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList`: `search()` without a match, `add(0, item)`, `insert()` after a read, and `add()` after removing the only item |
-| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList::getLast()` right after sorting items of 24 bytes or more |
-| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList::moveToEnd()` on a single-item list |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `Stations::remove(ssid)` skips adjacent matches |
-| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | The display menu's access point clone, garbled by `str()` |
 | [#68](https://github.com/darthjee/esp8266_deauther/issues/68) | A `displayTimeout` of 0 turns the display off |
 | [#72](https://github.com/darthjee/esp8266_deauther/issues/72) | The `.lang` check for `cn.lang`, `cs.lang`, `nl.lang`, `pl.lang` and `th.lang` |
 | [#142](https://github.com/darthjee/esp8266_deauther/issues/142) | A quote or backslash in the SSID or password makes `/settings.json` invalid |
