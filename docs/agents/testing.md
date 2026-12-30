@@ -291,10 +291,8 @@ A test that runs into a known bug is written for the correct behavior and left p
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList`: `search()` without a match, `add(0, item)`, `insert()` after a read, and `add()` after removing the only item |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList::getLast()` right after sorting items of 24 bytes or more |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `SimpleList::moveToEnd()` on a single-item list |
-| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `str()`, `keyword()` and `searchVendor()` access memory out of bounds |
 | [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | `Stations::remove(ssid)` skips adjacent matches |
-| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | The web server's `application/json` content type, which `str()` corrupts on the host. Other tests of JSON answers do not check the type |
-| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | The display menu's access point clone, and the intro's first row, garbled by `str()` |
+| [#67](https://github.com/darthjee/esp8266_deauther/issues/67) | The display menu's access point clone, garbled by `str()` |
 | [#68](https://github.com/darthjee/esp8266_deauther/issues/68) | A `displayTimeout` of 0 turns the display off |
 | [#72](https://github.com/darthjee/esp8266_deauther/issues/72) | The `.lang` check for `cn.lang`, `cs.lang`, `nl.lang`, `pl.lang` and `th.lang` |
 | [#142](https://github.com/darthjee/esp8266_deauther/issues/142) | A quote or backslash in the SSID or password makes `/settings.json` invalid |
