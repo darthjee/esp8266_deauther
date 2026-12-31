@@ -16,12 +16,13 @@ Requires `arduino-cli` on `PATH` with the `deauther:esp8266` board package insta
 
 ## How it works
 
-- Builds output into `../build_<version>/` (a sibling of `esp8266_deauther/`, since the folder is relative to the cwd the script expects).
+- Takes exactly one argument. With none or more than one, it prints a usage line and exits with status 2, before creating any folder or calling `arduino-cli`.
+- Builds output into `../build_<version>/` (a sibling of `esp8266_deauther/`, since the folder is relative to the cwd the script expects), creating it if needed and keeping what is already there. If it cannot be created, the script exits with status 1.
 - Skips a board whose `esp8266_deauther_<version>_<board>.bin` already exists in that folder ("Already compiled").
-- Otherwise runs `arduino-cli cache clean`, then `arduino-cli compile --fqbn deauther:esp8266:generic --build-property "build.extra_flags=-DESP8266 -D<BOARD>" --output-dir <folder>` via a shell subprocess, and checks its exit status.
+- Otherwise runs `arduino-cli cache clean`, removes any leftover `esp8266_deauther.ino.bin`, then runs `arduino-cli compile --fqbn deauther:esp8266:generic --build-property "build.extra_flags=-DESP8266 -D<BOARD>" --output-dir <folder>`. Both run without a shell and with the output inherited, so the compiler's messages show in the terminal.
 - On success, renames `esp8266_deauther.ino.bin` to `esp8266_deauther_<version>_<board>.bin` and prints `OK`.
-- On failure, prints `FAILED (exit <code>)`, records the board, and moves on (does not print `OK`, does not rename anything).
-- After every board, removes the leftover `.elf`/`.map` files, then exits with status 1 and a `Failed boards: ...` line if any board failed, or prints `Finished :)` otherwise. The script does check and propagate `arduino-cli`'s exit status per board — this corrects a stale claim elsewhere that it "ignores the compiler's exit status and prints OK for every board"; that mismatch is tracked separately and does not affect the behavior described here.
+- A board fails when the cache clean or the compile exits non-zero, `arduino-cli` cannot be run, no binary is produced, or a file operation fails. The script prints `FAILED (<reason>)`, records the board and moves on.
+- After every board, it removes the leftover `.elf`/`.map` files. It prints a `Failed boards: ...` line if any board failed, and exits with status 1 if a board or one of those removals failed. Otherwise it prints `Finished :)`.
 
 ## Related files and settings
 
@@ -34,4 +35,3 @@ Requires `arduino-cli` on `PATH` with the `deauther:esp8266` board package insta
 
 - Its tests (`tests/utils/compile_script/`) run it against a fake `arduino-cli`, so they do not prove that any board compiles.
 - The script's own leading comment (`# inside esp8266_deauther/esp8266_deauther`) is a leftover from this fork's upstream structure and does not match this repo's actual single `esp8266_deauther/` sketch folder; the correct cwd is simply `esp8266_deauther/`.
-- Its `os.system()` calls (cache clean, the final `.elf`/`.map` removal, the binary rename) are fire-and-forget: a failure there is silent.
