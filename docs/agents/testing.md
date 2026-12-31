@@ -230,7 +230,7 @@ Coverage is measured over the whole `utils/` folder, so a new Python utility app
 - `webConverter.py`, mostly in-process through its functions, plus one subprocess run for the `--repopath` command line. Its output is repeatable: two runs produce identical files.
 - The committed `esp8266_deauther/webfiles.h` and `data/web/` against `web_interface/`: the files are regenerated in a temporary copy and their decompressed content compared, since compressed bytes can differ between zlib versions. A change to `web_interface/` without regenerating them fails.
 - `update_manuf.py`, against a small sample file read through a `file://` URL.
-- `arduino-cli-compile.py`, run in-process with `runpy` in a temporary folder, with a fake `arduino-cli` first on `PATH`: the commands for each board, the renamed and removed files, skipped and failed boards, and that every board of its list is selected by `A_config.h`.
+- `arduino-cli-compile.py`, run in-process with `runpy` in a temporary folder, with a fake `arduino-cli` first on `PATH`: the commands for each board, the renamed and removed files, skipped and failed boards (including a missing binary), large compiler output, argument validation, process and filesystem failures, and that every board of its list is selected by `A_config.h`.
 
 The vendored `css_html_js_minify` and the superseded `utils/old_web_converter/` are deliberately untested. `esp8266_deauther/oui.h` is not checked for freshness either: it comes from an external list that changes on its own.
 

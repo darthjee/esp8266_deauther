@@ -10,6 +10,7 @@ import ast
 import json
 import os
 import runpy
+import subprocess
 import sys
 from pathlib import Path
 
@@ -33,12 +34,27 @@ args = sys.argv[1:]
 with open(os.environ["FAKE_ARDUINO_CLI_LOG"], "a") as log:
     log.write(json.dumps(args) + "\\n")
 
+def listed(variable, board):
+    return board in os.environ.get(variable, "").split()
+
+
+if args[0] == "cache" and os.environ.get("FAKE_ARDUINO_CLI_FAIL_CACHE_CLEAN"):
+    sys.exit(3)
+
 if args[0] == "compile":
     build_property = args[args.index("--build-property") + 1]
     board = build_property.split()[-1][len("-D"):]
 
-    if board in os.environ.get("FAKE_ARDUINO_CLI_FAILING_BOARDS", "").split():
+    if listed("FAKE_ARDUINO_CLI_FAILING_BOARDS", board):
         sys.exit(1)
+
+    if listed("FAKE_ARDUINO_CLI_LOUD_BOARDS", board):
+        for stream in (sys.stdout, sys.stderr):
+            stream.write("x" * 1024 * 1024 + "\\n")
+            stream.flush()
+
+    if listed("FAKE_ARDUINO_CLI_NO_BINARY_BOARDS", board):
+        sys.exit(0)
 
     output_dir = args[args.index("--output-dir") + 1]
     os.makedirs(output_dir, exist_ok=True)
@@ -47,7 +63,18 @@ if args[0] == "compile":
         path = os.path.join(output_dir, "esp8266_deauther.ino." + extension)
         with open(path, "w") as output:
             output.write(board)
+
+    if listed("FAKE_ARDUINO_CLI_FAILING_AFTER_BINARY_BOARDS", board):
+        sys.exit(1)
 """
+
+FAKE_MODES = (
+    "FAKE_ARDUINO_CLI_FAILING_BOARDS",
+    "FAKE_ARDUINO_CLI_FAILING_AFTER_BINARY_BOARDS",
+    "FAKE_ARDUINO_CLI_LOUD_BOARDS",
+    "FAKE_ARDUINO_CLI_NO_BINARY_BOARDS",
+    "FAKE_ARDUINO_CLI_FAIL_CACHE_CLEAN",
+)
 
 
 def _script_boards():
@@ -84,15 +111,26 @@ class CompileRun:
         path = f"{self.bin_dir}{os.pathsep}{os.environ['PATH']}"
         self.monkeypatch.setenv("PATH", path)
         self.monkeypatch.setenv("FAKE_ARDUINO_CLI_LOG", str(self.log))
-        self.monkeypatch.delenv("FAKE_ARDUINO_CLI_FAILING_BOARDS", raising=False)
+        for mode in FAKE_MODES:
+            self.monkeypatch.delenv(mode, raising=False)
         self.monkeypatch.setattr(sys, "argv", [str(SCRIPT), VERSION])
         self.monkeypatch.chdir(self.sketch_dir)
 
     def fail(self, *boards):
-        self.monkeypatch.setenv("FAKE_ARDUINO_CLI_FAILING_BOARDS", " ".join(boards))
+        self.set_mode("FAILING_BOARDS", *boards)
+
+    def set_mode(self, mode, *values):
+        self.monkeypatch.setenv(f"FAKE_ARDUINO_CLI_{mode}", " ".join(values))
 
     def run(self):
         runpy.run_path(str(SCRIPT), run_name="__main__")
+
+    def run_failing(self):
+        """Run the script, expecting it to exit; return the exit status."""
+        with pytest.raises(SystemExit) as exit_info:
+            self.run()
+
+        return exit_info.value.code
 
     def calls(self):
         return [json.loads(line) for line in self.log.read_text().splitlines()]
@@ -194,3 +232,136 @@ def test_runs_when_the_output_folder_already_exists(compile_run, capfd):
 @pytest.mark.parametrize("board", BOARDS)
 def test_every_board_is_configured_in_a_config(board):
     assert f"defined({board})" in Path(A_CONFIG).read_text()
+
+
+@pytest.mark.parametrize("arguments", [[], [VERSION, "extra"]])
+def test_rejects_a_wrong_number_of_arguments(compile_run, capfd, arguments):
+    compile_run.monkeypatch.setattr(sys, "argv", [str(SCRIPT), *arguments])
+
+    assert compile_run.run_failing() == 2
+    assert "usage: arduino-cli-compile.py <version>" in capfd.readouterr().err
+    assert not compile_run.log.exists()
+    assert not compile_run.build_dir.exists()
+
+
+def test_does_not_hang_on_large_compiler_output(compile_run):
+    compile_run.set_mode("LOUD_BOARDS", BOARDS[0])
+
+    # A real process with a timeout, so a deadlock fails instead of hanging
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), VERSION], capture_output=True, timeout=60)
+
+    assert result.returncode == 0
+    assert len(result.stdout) > 1024 * 1024
+    assert len(result.stderr) > 1024 * 1024
+
+
+def test_reports_a_board_that_produces_no_binary(compile_run, capfd):
+    failing = BOARDS[1]
+    compile_run.set_mode("NO_BINARY_BOARDS", failing)
+
+    assert compile_run.run_failing() == 1
+
+    remaining = [board for board in BOARDS if board != failing]
+    assert compile_run.build_files() == _binary_names(remaining)
+
+    output = capfd.readouterr().out
+    assert f"Compiling {failing}...\nFAILED (no binary produced)\n" in output
+    assert f"Failed boards: {failing}\n" in output
+    assert "Finished :)" not in output
+
+
+def test_does_not_release_the_binary_of_a_failed_compile(compile_run):
+    compile_run.set_mode("FAILING_AFTER_BINARY_BOARDS", BOARDS[0])
+    compile_run.set_mode("NO_BINARY_BOARDS", BOARDS[1])
+
+    assert compile_run.run_failing() == 1
+    assert not compile_run.binary(BOARDS[0]).exists()
+    assert not compile_run.binary(BOARDS[1]).exists()
+
+
+def test_does_not_release_a_stale_intermediate_binary(compile_run):
+    compile_run.build_dir.mkdir()
+    (compile_run.build_dir / "esp8266_deauther.ino.bin").write_text("stale")
+    compile_run.set_mode("NO_BINARY_BOARDS", BOARDS[0])
+
+    assert compile_run.run_failing() == 1
+    assert not compile_run.binary(BOARDS[0]).exists()
+
+
+def test_does_not_compile_when_the_cache_clean_fails(compile_run, capfd):
+    compile_run.set_mode("FAIL_CACHE_CLEAN", "1")
+
+    assert compile_run.run_failing() == 1
+    assert compile_run.calls() == [["cache", "clean"]] * len(BOARDS)
+
+    output = capfd.readouterr().out
+    assert f"Compiling {BOARDS[0]}...\nFAILED (exit 3)\n" in output
+    assert f"Failed boards: {', '.join(BOARDS)}\n" in output
+
+
+def test_reports_boards_as_failed_without_arduino_cli(compile_run, capfd):
+    compile_run.monkeypatch.setenv("PATH", str(compile_run.sketch_dir))
+
+    assert compile_run.run_failing() == 1
+
+    output = capfd.readouterr()
+    assert f"Failed boards: {', '.join(BOARDS)}\n" in output.out
+    assert "Traceback" not in output.out + output.err
+
+
+def test_stops_when_the_output_folder_cannot_be_created(compile_run, capfd):
+    compile_run.build_dir.write_text("a file")
+
+    assert compile_run.run_failing() == 1
+    assert str(compile_run.build_dir.name) in capfd.readouterr().err
+    assert not compile_run.log.exists()
+
+
+def _break_path_method(monkeypatch, method, filename):
+    """Make a Path method raise OSError for the file with this name."""
+    original = getattr(Path, method)
+
+    def broken(path, *args, **kwargs):
+        if path.name == filename:
+            raise OSError(f"cannot {method} {filename}")
+
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, method, broken)
+
+
+def test_reports_a_binary_that_cannot_be_renamed(compile_run, capfd):
+    # Only the first rename of the run can fail
+    original = Path.replace
+    failures = [OSError("cannot rename")]
+
+    def broken(path, target):
+        if failures:
+            raise failures.pop()
+
+        return original(path, target)
+
+    compile_run.monkeypatch.setattr(Path, "replace", broken)
+
+    assert compile_run.run_failing() == 1
+    assert not compile_run.binary(BOARDS[0]).exists()
+
+    output = capfd.readouterr().out
+    assert f"Compiling {BOARDS[0]}...\nFAILED (cannot rename)\n" in output
+    assert f"Failed boards: {BOARDS[0]}\n" in output
+    assert "Finished :)" not in output
+
+
+@pytest.mark.parametrize("broken, other", [("elf", "map"), ("map", "elf")])
+def test_fails_when_an_intermediate_file_cannot_be_removed(
+        compile_run, capfd, broken, other):
+    filename = f"esp8266_deauther.ino.{broken}"
+    _break_path_method(compile_run.monkeypatch, "unlink", filename)
+
+    assert compile_run.run_failing() == 1
+    assert not (compile_run.build_dir / f"esp8266_deauther.ino.{other}").exists()
+
+    output = capfd.readouterr()
+    assert f"cannot unlink {filename}" in output.err
+    assert "Finished :)" not in output.out
