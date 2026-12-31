@@ -316,7 +316,7 @@ But you can also specify the delay time in seconds directly:
 Draws packet monitor graph.  
 Will only work if you run a wifi scan first, i.e. `scan wifi -t 65s -ch 1`.  
 - **height** (optional, default = 25): Height of the graph in characters.  
-- **width** (optional, default = 2): Width in characters per bar in graph.  
+- **width** (optional, default = 2): Width in characters per bar in graph, from 1 to 10. Values outside that range are clamped to it.  
 
 ## STARTAP
 `startap [-p <path][-s <ssid>] [-pswd <password>] [-ch <channel>] [-h] [-cp]`  
