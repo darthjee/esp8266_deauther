@@ -8,7 +8,7 @@ Served at `/settings.html`. Shows every setting the firmware exposes and lets ea
 
 ## What it shows
 
-The form is generated entirely from `settings.json`, with no hardcoded field list: for each key, the input type follows the JSON value's type — a checkbox for a boolean, a number input for a number, a text input for a string — and `version` is rendered read-only. Under each field the page prints the `setting_<key>` translation as its description, so a key missing from a `.lang` file leaves that setting undescribed; see [#72](https://github.com/darthjee/esp8266_deauther/issues/72).
+The form is generated entirely from `settings.json`, with no hardcoded field list: for each key, the input type follows the JSON value's type — a checkbox for a boolean, a number input for a number, a text input for a string — and `version` is rendered read-only. Under each field the page prints the `setting_<key>` translation as its description, so a key missing from a `.lang` file leaves that setting undescribed.
 
 Four buttons above the form: **save**, **reload**, **WiFi off** and **Reset**, plus **reboot**. The page's own info text notes that some settings need a reboot and that save should be clicked to be sure changes are applied.
 
