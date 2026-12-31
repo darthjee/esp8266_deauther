@@ -5,6 +5,7 @@
 #include "A_config.h"
 #include "led.h"
 #include "pins.h"
+#include "scan_attack.h"
 #include "settings.h"
 
 namespace {
@@ -40,7 +41,9 @@ TEST(LedDigitalTest, SetupMakesTheExistingPinsOutputs) {
   const std::vector<pins::Call> expected = {
     { pins::Function::ANALOG_WRITE_RANGE, -1, 0xff },
     { pins::Function::PIN_MODE, LED_PIN_R, OUTPUT },
-    { pins::Function::PIN_MODE, LED_PIN_B, OUTPUT }
+    { pins::Function::PIN_MODE, LED_PIN_B, OUTPUT },
+    { pins::Function::DIGITAL_WRITE, LED_PIN_R, UNLIT },
+    { pins::Function::DIGITAL_WRITE, LED_PIN_B, UNLIT }
   };
 
   EXPECT_EQ(pins::calls(), expected);
@@ -76,8 +79,6 @@ TEST(LedDigitalTest, SetColorDrivesEachChannelOnItsOwn) {
 }
 
 TEST(LedDigitalTest, ADisabledLedIsOffAfterBoot) {
-  if (!LED_ANODE) GTEST_SKIP() << "Known bug #144";
-
   led::setMode(OFF, true);  // the mode led.cpp boots with
   pins::reset();
   settings::setLEDSettings({ false });
@@ -87,4 +88,23 @@ TEST(LedDigitalTest, ADisabledLedIsOffAfterBoot) {
 
   EXPECT_EQ(level(LED_PIN_R), UNLIT);
   EXPECT_EQ(level(LED_PIN_B), UNLIT);
+
+  pins::reset();
+  led::update();
+
+  EXPECT_TRUE(pins::calls().empty());
+}
+
+TEST(LedDigitalTest, AnEnabledLedShowsTheRuntimeModeAfterBoot) {
+  fake::scanning      = true;
+  fake::attackRunning = false;
+  scan.deauths        = 0;
+  settings::setSnifferSettings({ 200, 3 });
+  settings::setLEDSettings({ true });
+
+  led::setup();
+  pins::reset();
+  led::update();
+
+  EXPECT_EQ(pins::calls(), writes(UNLIT, LIT));
 }

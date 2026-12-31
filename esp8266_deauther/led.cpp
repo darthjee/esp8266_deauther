@@ -86,6 +86,9 @@ namespace led {
         if (LED_PIN_R < 255) pinMode(LED_PIN_R, OUTPUT);
         if (LED_PIN_G < 255) pinMode(LED_PIN_G, OUTPUT);
         if (LED_PIN_B < 255) pinMode(LED_PIN_B, OUTPUT);
+#if defined(LED_DIGITAL)
+        setMode(OFF, true); // a new output pin is LOW, which may be lit
+#endif // if defined(LED_DIGITAL)
 #elif defined(LED_NEOPIXEL) || defined(LED_DOTSTAR)
         strip.begin();
         strip.setBrightness(LED_MODE_BRIGHTNESS);
