@@ -284,7 +284,6 @@ A test that runs into a known bug is written for the correct behavior and left p
 
 | Issue | Skipped case |
 | --- | --- |
-| [#68](https://github.com/darthjee/esp8266_deauther/issues/68) | A `displayTimeout` of 0 turns the display off |
 | [#72](https://github.com/darthjee/esp8266_deauther/issues/72) | The `.lang` check for `cn.lang`, `cs.lang`, `nl.lang`, `pl.lang` and `th.lang` |
 | [#142](https://github.com/darthjee/esp8266_deauther/issues/142) | A quote or backslash in the SSID or password makes `/settings.json` invalid |
 | [#143](https://github.com/darthjee/esp8266_deauther/issues/143) | `settings::print()` alters an SSID or password with commas, braces or quotes |

@@ -511,7 +511,11 @@ void DisplayUI::update(bool force) {
 
     draw(force);
 
-    uint32_t timeout = settings::getDisplaySettings().timeout * 1000;
+    uint32_t seconds = settings::getDisplaySettings().timeout;
+
+    if (seconds == 0) return; // 0 disables the display timeout
+
+    uint32_t timeout = seconds * 1000;
 
     if (currentTime > timeout) {
         if (!tempOff) {

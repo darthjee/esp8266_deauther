@@ -153,13 +153,35 @@ TEST_F(DisplayPowerTest, TheDisplayStaysOffWhenTurnedOffAfterARecentPress) {
 }
 
 TEST_F(DisplayPowerTest, ATimeoutOfZeroKeepsTheDisplayOn) {
-  GTEST_SKIP() << "Known bug #68";
-
   setTimeout(0);
 
   updateAfter(1000);
+  updateAfter(600000);  // past the default timeout
+  updateAfter(600000);
 
   EXPECT_EQ(0, fake::display.offs);
+}
+
+TEST_F(DisplayPowerTest, AButtonPressWithATimeoutOfZeroKeepsTheDisplayOn) {
+  setTimeout(0);
+  updateAfter(600001);
+
+  click(BUTTON_DOWN);
+  updateAfter(600001);
+
+  EXPECT_EQ(0, fake::display.offs);
+}
+
+TEST_F(DisplayPowerTest, ATimeoutOfZeroKeepsTheDisplayOffWhenTurnedOff) {
+  setTimeout(0);
+
+  ui->off();
+  updateAfter(600001);
+  click(BUTTON_DOWN);
+  updateAfter(1);
+
+  EXPECT_EQ(0, fake::display.ons);
+  EXPECT_EQ(1, fake::display.offs);
 }
 
 // ===== clock ===== //
