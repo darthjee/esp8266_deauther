@@ -90,6 +90,5 @@ There is no settings screen. The only display involvement is the `Resetting...` 
 Fixing these is tracked in separate issues. The page documents current behavior, not the intended behavior:
 
 - [#82](https://github.com/darthjee/esp8266_deauther/issues/82): `settings::reset()` never assigns `data.autosave`, so the `AUTOSAVE_ENABLED`/`AUTOSAVE_TIME` defaults in `A_config.h` reach no code path and a reset can leave autosave disabled with whatever value happened to be in memory.
-- [#84](https://github.com/darthjee/esp8266_deauther/issues/84): `load settings <file>`/`save settings <file>` is documented in [serialcommands.md](../../../serialcommands.md#load-save), but that branch is commented out in `CLI.cpp`, so it fails with a parameter error.
 - [#142](https://github.com/darthjee/esp8266_deauther/issues/142): a quote or backslash in the access point SSID or password produces invalid `/settings.json`.
 - [#143](https://github.com/darthjee/esp8266_deauther/issues/143): `get settings` alters an SSID or password containing commas, braces or quotes, because `settings::print()` removes or replaces those characters in the values too.

@@ -442,6 +442,62 @@ TEST_F(CliListTest, SavesAndLoadsTheSettings) {
   EXPECT_STREQ(settings::getAccessPointSettings().ssid, "saved");
 }
 
+TEST_F(CliListTest, SaveAndLoadRejectAFileForTheSettingsAndForEverything) {
+    for (const char* command : { "save", "load" }) {
+        for (const char* type : { "setting", "settings", "all", "-a" }) {
+            const String line = String(command) + " " + type + " /copy.json";
+
+            EXPECT_TRUE(Contains(run(line),
+                                 "ERROR: Unsupported file parameter \"/copy.json\", "
+                                 "only ssids and names accept a file")) << line.c_str();
+        }
+    }
+
+    for (const char* path : { "/copy.json", "/ssids.json", "/names.json", "/settings.json", "/scan.json" }) {
+        EXPECT_FALSE(LittleFS.exists(path)) << path;
+    }
+}
+
+TEST_F(CliListTest, ARejectedLoadChangesNoState) {
+    run("save");
+    run("set ssid changed");
+    ssids = SSIDs();
+    names = Names();
+
+    run("load settings /settings.json");
+    run("load all /settings.json");
+
+    EXPECT_STREQ(settings::getAccessPointSettings().ssid, "changed");
+    EXPECT_EQ(ssids.count(), 0);
+    EXPECT_EQ(names.count(), 0);
+}
+
+// `""` is parsed as a file named with a single space.
+TEST_F(CliListTest, SaveAndLoadRejectAnEmptyFileForTheSettings) {
+    for (const char* line : { "save settings \"\"", "load settings \"\"" }) {
+        EXPECT_TRUE(Contains(run(line), "ERROR: Unsupported file parameter \" \"")) << line;
+    }
+
+    EXPECT_FALSE(LittleFS.exists("/settings.json"));
+    EXPECT_FALSE(LittleFS.exists(" "));
+}
+
+TEST_F(CliListTest, SaveAndLoadWithTooManyArgumentsChangeNothing) {
+    run("save setting");
+    LittleFS.remove("/settings.json");
+    run("set ssid changed");
+
+    for (const char* line : { "load settings extra extra", "save settings extra extra", "load all extra extra",
+                              "save all extra extra" }) {
+        EXPECT_TRUE(Contains(run(line), "not found :(")) << line;
+    }
+
+    EXPECT_STREQ(settings::getAccessPointSettings().ssid, "changed");
+    EXPECT_FALSE(LittleFS.exists("/settings.json"));
+    EXPECT_FALSE(LittleFS.exists("/ssids.json"));
+    EXPECT_FALSE(LittleFS.exists("extra"));
+}
+
 TEST_F(CliListTest, SavesTheScanResults) {
   for (const char* line : { "save scan", "save ap", "save station" }) {
     LittleFS.remove("/scan.json");

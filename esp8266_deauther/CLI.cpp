@@ -644,6 +644,15 @@ void CLI::runCommand(String input) {
     else if ((eqlsCMD(0, CLI_LOAD) || eqlsCMD(0, CLI_SAVE)) && (list->size() >= 1) && (list->size() <= 3)) {
         bool load = eqlsCMD(0, CLI_LOAD);
 
+        // only SSIDs and names can use another file
+        if ((list->size() == 3) && (eqlsCMD(1, CLI_ALL) || eqlsCMD(1, CLI_SETTING))) {
+            prnt(CLI_ERROR);
+            prnt(CLI_ERROR_FILE_PARAMETER_A);
+            prnt(list->get(2));
+            prntln(CLI_ERROR_FILE_PARAMETER_B);
+            return;
+        }
+
         if ((list->size() == 1) || eqlsCMD(1, CLI_ALL)) {
             load ? ssids.load() : ssids.save(false);
             load ? names.load() : names.save(false);
@@ -656,7 +665,6 @@ void CLI::runCommand(String input) {
         if (list->size() == 3) { // Todo: check if -f or filename
             if (eqlsCMD(1, CLI_SSID)) load ? ssids.load(list->get(2)) : ssids.save(true, list->get(2));
             else if (eqlsCMD(1, CLI_NAME)) load ? names.load(list->get(2)) : names.save(true, list->get(2));
-            // else if (eqlsCMD(1, CLI_SETTING)) load ? settings::load(list->get(2)) : settings::save(true, list->get(2));
             else parameterError(list->get(1));
         } else {
             if (eqlsCMD(1, CLI_SSID)) load ? ssids.load() : ssids.save(true);

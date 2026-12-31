@@ -163,7 +163,8 @@ Loads/saves the ssid list, device name list and settings.
   - ssids (-ss)
   - names (-n)
   - settings
-**File** (optional): Where to load/save the file. It will use the default file name when the parameter isn't set.  
+**File** (optional, `ssids` and `names` only): Where to load/save the list. It will use the default file name when the parameter isn't set.  
+`settings` and `all` don't accept a file: passing one prints `ERROR: Unsupported file parameter` and nothing is loaded or saved.  
 
 ## REMOVE
 `remove <ap/station/name/ssid> <id>`  
