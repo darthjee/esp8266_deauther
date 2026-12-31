@@ -123,6 +123,8 @@ Each `MenuNode` has a `getStr` function for the displayed text, a `click` functi
 
 `DisplayUI::update()` checks the timeout after drawing. The setting `displayTimeout` (default 600 seconds, defined as `DISPLAY_TIMEOUT` in `A_config.h`) is read from the settings store. When `currentTime` exceeds the timeout value and `buttonTime` is older than `currentTime - timeout`, the display is turned off. When the display is off and a button is pressed, `buttonTime` is updated, which causes the next `update()` call to turn the display back on. Because the check requires `currentTime > timeout`, the timeout cannot trigger in the first `displayTimeout` seconds after boot.
 
+A `displayTimeout` of 0 disables the automatic timeout and the wake logic, including from boot. `screen off` is a separate power state: with 0, the display then stays off until `screen on`, and buttons do not wake it. The same applies when the setting changes to 0 while the display is already off from a timeout.
+
 ### DEBUG_DISPLAY
 
 A compile-time define in `DisplayUI.h`, added by this fork in [#20](https://github.com/darthjee/esp8266_deauther/issues/20). When defined (it is, by default), `DisplayUI::showDebugMessage(String)` draws a message on the first display row. Nothing calls it today; it is an available helper to use from code while debugging, not a visible feature.
@@ -147,7 +149,6 @@ A compile-time define in `DisplayUI.h`, added by this fork in [#20](https://gith
 
 Fixing these is tracked in separate issues:
 
-- [#68](https://github.com/darthjee/esp8266_deauther/issues/68): `settings.md` says `displayTimeout` 0 disables the timeout. In `DisplayUI::update()` a value of 0 makes the display turn off right away and wake only through `screen on`.
 - [#162](https://github.com/darthjee/esp8266_deauther/issues/162): removing the last access point, station or name keeps its detail menu open, and crashes for a station.
 - [#163](https://github.com/darthjee/esp8266_deauther/issues/163): holding A to remove an SSID moves the cursor up.
 - [#164](https://github.com/darthjee/esp8266_deauther/issues/164): `screen off` is undone after a recent button press.
