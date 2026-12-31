@@ -284,8 +284,6 @@ A test that runs into a known bug is written for the correct behavior and left p
 
 | Issue | Skipped case |
 | --- | --- |
-| [#142](https://github.com/darthjee/esp8266_deauther/issues/142) | A quote or backslash in the SSID or password makes `/settings.json` invalid |
-| [#143](https://github.com/darthjee/esp8266_deauther/issues/143) | `settings::print()` alters an SSID or password with commas, braces or quotes |
 | [#144](https://github.com/darthjee/esp8266_deauther/issues/144) | A disabled digital LED (`LED_ANODE` false) is not turned off after boot |
 | [#146](https://github.com/darthjee/esp8266_deauther/issues/146) | `/list` returns garbage and invalid JSON |
 | [#147](https://github.com/darthjee/esp8266_deauther/issues/147) | With `attack_all_ch`, channel 0 is used and channel 11 never is |

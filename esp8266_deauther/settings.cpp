@@ -13,31 +13,21 @@ extern bool writeFile(String path, String& buf);
 extern void getRandomMac(uint8_t* mac);
 extern bool macValid(uint8_t* mac);
 
+// Field macros for get_json(), which provides str and json
 #define JSON_FLAG(_NAME, _VALUE)\
-    str += String('"') + String(FPSTR(_NAME)) + String(F("\":")) + String(_VALUE ? "true" : "false") + String(',');
+    add_field(str, String(FPSTR(_NAME)), String(_VALUE ? "true" : "false"), false, json);
 
 #define JSON_VALUE(_NAME, _VALUE)\
-    str += String('"') + String(FPSTR(_NAME)) + String(F("\":\"")) + String(_VALUE) + String(F("\","));
+    add_field(str, String(FPSTR(_NAME)), String(_VALUE), true, json);
 
 #define JSON_INT(_NAME, _VALUE)\
-    str += String('"') + String(FPSTR(_NAME)) + String(F("\":")) + String(_VALUE) + String(',');
+    add_field(str, String(FPSTR(_NAME)), String(_VALUE), false, json);
 
 #define JSON_HEX(_NAME, _BYTES, _LEN)\
-    str += String('"') + String(FPSTR(_NAME)) + String(F("\":\""));\
-    for (int i = 0; i<_LEN; i++) {\
-        if (i > 0) str            += ':';\
-        if (_BYTES[i] < 0x10) str += '0';\
-        str                       += String(_BYTES[i], HEX);\
-    }\
-    str += String(F("\","));
+    add_field(str, String(FPSTR(_NAME)), hex_string(_BYTES, _LEN), true, json);
 
 #define JSON_DEC(_NAME, _BYTES, _LEN)\
-    str += String(F("\"")) + String(FPSTR(_NAME)) + String(F("\":\""));\
-    for (int i = 0; i<_LEN; i++) {\
-        if (i > 0) str += '.';\
-        str            += String(_BYTES[i]);\
-    }\
-    str += String(F("\","));
+    add_field(str, String(FPSTR(_NAME)), dec_string(_BYTES, _LEN), true, json);
 
 
 namespace settings {
@@ -47,11 +37,83 @@ namespace settings {
     settings_t data;
     bool changed = false;
 
-    void get_json(String& str) {
-        str = String();
-        str.reserve(600);
+    // Appends value to str, escaped to be the content of a JSON string
+    void append_escaped(String& str, const String& value) {
+        for (unsigned int i = 0; i < value.length(); i++) {
+            const char c = value.charAt(i);
 
-        str += '{';
+            switch (c) {
+                case '"': str  += F("\\\""); break;
+                case '\\': str += F("\\\\"); break;
+                case '\b': str += F("\\b"); break;
+                case '\f': str += F("\\f"); break;
+                case '\n': str += F("\\n"); break;
+                case '\r': str += F("\\r"); break;
+                case '\t': str += F("\\t"); break;
+                default:
+                    // Other control bytes; UTF-8 bytes (0x80 and above) are kept
+                    if (static_cast<uint8_t>(c) < 0x20) {
+                        str += static_cast<uint8_t>(c) < 0x10 ? F("\\u000") : F("\\u00");
+                        str += String(static_cast<uint8_t>(c), HEX);
+                    } else {
+                        str += c;
+                    }
+            }
+        }
+    }
+
+    // Appends one setting, either as a JSON member or as a "name: value" line
+    void add_field(String& str, const String& name, const String& value, bool quoted, bool json) {
+        if (!json) {
+            str += name;
+            str += F(": ");
+            str += value;
+            str += F("\r\n");
+            return;
+        }
+
+        str += '"';
+        str += name;
+        str += F("\":");
+
+        if (quoted) {
+            str += '"';
+            append_escaped(str, value);
+            str += '"';
+        } else {
+            str += value;
+        }
+
+        str += ',';
+    }
+
+    String hex_string(const uint8_t* bytes, int len) {
+        String str;
+
+        for (int i = 0; i < len; i++) {
+            if (i > 0) str += ':';
+            if (bytes[i] < 0x10) str += '0';
+            str += String(bytes[i], HEX);
+        }
+        return str;
+    }
+
+    String dec_string(const uint8_t* bytes, int len) {
+        String str;
+
+        for (int i = 0; i < len; i++) {
+            if (i > 0) str += '.';
+            str += String(bytes[i]);
+        }
+        return str;
+    }
+
+    // Builds the settings file content, or the plain text shown by print()
+    void get_json(String& str, bool json) {
+        str = String();
+        str.reserve(768);
+
+        if (json) str += '{';
 
         // Version
         JSON_VALUE(S_JSON_VERSION, DEAUTHER_VERSION);
@@ -88,7 +150,10 @@ namespace settings {
         JSON_FLAG(S_JSON_WEBINTERFACE, data.web.enabled);
         JSON_FLAG(S_JSON_CAPTIVEPORTAL, data.web.captive_portal);
         JSON_FLAG(S_JSON_WEB_SPIFFS, data.web.use_spiffs);
-        JSON_VALUE(S_JSON_LANG, data.web.lang);
+        // lang may fill its whole field, without a terminator
+        char lang[sizeof(data.web.lang) + 1] = { 0 };
+        memcpy(lang, data.web.lang, sizeof(data.web.lang));
+        JSON_VALUE(S_JSON_LANG, lang);
 
         // CLI
         JSON_FLAG(S_JSON_SERIALINTERFACE, data.cli.enabled);
@@ -101,7 +166,8 @@ namespace settings {
         JSON_FLAG(S_JSON_DISPLAYINTERFACE, data.display.enabled);
         JSON_INT(S_JSON_DISPLAY_TIMEOUT, data.display.timeout);
 
-        str.setCharAt(str.length()-1, '}');
+        if (json) str.setCharAt(str.length()-1, '}');
+        else str.remove(str.length()-2);
     }
 
     // ========== PUBLIC ========== //
@@ -196,7 +262,7 @@ namespace settings {
             changed = false;
 
             String json_buffer;
-            get_json(json_buffer);
+            get_json(json_buffer, true);
 
             if (writeFile(SETTINGS_PATH, json_buffer)) {
                 debugF("Settings saved in ");
@@ -209,20 +275,12 @@ namespace settings {
     }
 
     void print() {
-        String json_buffer;
+        String text;
 
-        get_json(json_buffer);
-
-        json_buffer.replace("\":", ": ");
-        json_buffer.replace(": 0\r\n", ": false\r\n");
-        json_buffer.replace(": 1\r\n", ": true\r\n");
-        json_buffer.replace("\"", "");
-        json_buffer.replace("{", "");
-        json_buffer.replace("}", "");
-        json_buffer.replace(",", "\r\n");
+        get_json(text, false);
 
         debuglnF("[========== Settings ==========]");
-        debugln(json_buffer);
+        debugln(text);
     }
 
     // ===== GETTERS ===== //
