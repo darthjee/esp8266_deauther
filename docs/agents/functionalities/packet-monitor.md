@@ -30,7 +30,7 @@ There is no packet monitor page.
 
 - `Scan::sniffer()` counts every captured frame, before any filtering, in `packets`. It counts deauthentication and disassociation frames separately, in `tmpDeauths`.
 - Once per second, `Scan::update()` appends `packets` to a 64-entry list, drops the oldest entry once the list grows past 64, copies `tmpDeauths` into `deauths`, and resets both counters.
-- `Scan::getScaleFactor()` divides the graph height by the highest value in the list (`Scan::getMaxPacket()`). Both `DisplayUI::drawPacketMonitor()` and the `draw` command use it to scale their bars.
+- Bars are scaled by the graph height divided by the highest value in the list (`Scan::getMaxPacket()`): `DisplayUI::drawPacketMonitor()` uses `Scan::getScaleFactor()`, and the `draw` command does the same division itself and labels its axis with that highest value (with the height when the list holds no packets).
 - Changing the channel, from either button, goes through `Scan::setChannel()`.
 - See [scanning.md](scanning.md) for promiscuous mode and how stations are collected from the same captured frames.
 
@@ -50,10 +50,3 @@ There is no packet monitor page.
 - Attacks and queued serial commands wait while a scan runs. Commands typed directly over serial still run, which is why `draw` works while a capture is in progress.
 - The display can still time out while a capture continues in the background; the first button press only turns the display back on, it does not change the monitor.
 - Only 2.4 GHz channels 1 to 14 are covered.
-
-### Known mismatches
-
-Found by reading the code, not tested on a device. Fixing them is tracked in [#50](https://github.com/darthjee/esp8266_deauther/issues/50):
-
-- `draw` labels its axis with the graph height whenever the highest packet count in the list is below it, even though the bars themselves are always scaled to the highest count, not to the graph height.
-- `draw` with a `width` of 6 or more writes one byte past the end of a 6-byte buffer used to format its axis labels.
