@@ -24,6 +24,7 @@
 	"overwrite": "Nadpisz",
 	"time_interval": "Przedział czasu",
 	"number": "Numer",
+	"targets": "Cele",
 	"scan_info": "- Kliknij Scan i poczekaj aż niebieski LED na płytce się wyłączy (lub zmieni kolor na zielony), wtedy kliknij Reload.\n- Interfejs sieciowy jest niedostępny podczas skanowania stacji, i będziesz musiał połączyć się ponownie!\n- Wybierz tylko jeden cel!\n",
 	"ssids_info": "- Ta lista SSID jest używana do ataków Beacon i Probe.\n- Każdy identyfikator SSID może mieć do 32 znaków.\n- Nie zapomnij kliknąć Save kiedy edytowałeś SSID.\n- Musisz kliknąć Reload po klonowaniu SSID.\n",
 	"attack_info": "- Możesz utracić połączenie podczas startowania ataku!\n- Musisz wybrać cel do ataku Deauth.\n- Potrzebujesz zapisanego SSID do ataków Beacon i Probe.\n- Kliknij Reload żeby odświeżyć szybkość pakietów.\n",
