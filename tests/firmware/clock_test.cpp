@@ -104,9 +104,6 @@ TEST(ClockTest, RandomModeFilledSquaresMatchEveryDigitOfTheWholeDay) {
 
   for (int hour = 0; hour < 24; hour++) {
     for (int minute = 0; minute < 60; minute++) {
-      // 00:00:00 is a known bug (#63), tested on its own below.
-      if (hour == 0 && minute == 0) continue;
-
       // Forces a refresh, so every minute gets its own arrangement.
       clock.lastTime = -1;
 
@@ -127,20 +124,20 @@ TEST(ClockTest, RandomModeFilledSquaresMatchEveryDigitOfTheWholeDay) {
   }
 }
 
-// Pending: known bug #63. At 00:00:00, randomClockString() is always
-// recomputed (lastTime never becomes positive), but every digit is 0, so
-// the text happens to be the same either way ("0 000/00 000"). Checking
-// that lastTimeString itself is not recomputed catches the bug; comparing
-// two texts would not.
+// At 00:00:00 every digit is 0, so a recomputed text looks the same as the
+// cached one ("0 000/00 000"). A marker in lastTimeString tells them apart.
 TEST(ClockTest, RandomModeAtMidnightUsesTheCachedText) {
-  GTEST_SKIP() << "Known bug #63";
-
   Clock clock;
 
   clock.setMode(CLOCK_MODE::RANDOM);
   clock.clockString(0, 0, 0);
+  EXPECT_EQ(clock.lastTime, 0);
 
   clock.lastTimeString = "MARKER";
 
   EXPECT_EQ(clock.clockString(0, 0, 0), "MARKER");
+
+  // 3 seconds later the text is refreshed.
+  EXPECT_NE(clock.clockString(0, 0, 3), "MARKER");
+  EXPECT_EQ(clock.lastTime, 3);
 }
