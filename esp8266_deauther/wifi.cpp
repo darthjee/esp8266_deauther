@@ -112,7 +112,7 @@ namespace wifi {
 
         Dir dir = LittleFS.openDir(path);
 
-        String output = String('{'); // {
+        String output = String(OPEN_BRACKET); // [
         File   entry;
         bool   first = true;
 
@@ -122,9 +122,9 @@ namespace wifi {
             if (first) first = false;
             else output += ',';                 // ,
 
-            output += '[';                      // [
-            output += '"' + entry.name() + '"'; // "filename"
-            output += ']';                      // ]
+            output += DOUBLEQUOTES;             // "filename"
+            settings::append_escaped(output, entry.name());
+            output += DOUBLEQUOTES;
 
             entry.close();
         }
