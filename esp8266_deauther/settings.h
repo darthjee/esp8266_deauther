@@ -109,6 +109,9 @@ namespace settings {
     void reset();
     void print();
 
+    // Appends value to str, escaped to be the content of a JSON string
+    void append_escaped(String& str, const String& value);
+
     const settings_t& getAllSettings();
     const version_t& getVersion();
     const autosave_settings_t& getAutosaveSettings();
