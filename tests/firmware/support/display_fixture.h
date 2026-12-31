@@ -29,7 +29,6 @@ class DisplayTest : public RadioTest {
 
       createUi();
       ui->setup();
-      catchUpClock();
     }
 
     void TearDown() override {
@@ -45,12 +44,6 @@ class DisplayTest : public RadioTest {
       void* memory = std::calloc(1, sizeof(DisplayUI));
 
       ui = new (memory) DisplayUI();
-    }
-
-    // Without a real-time clock, the clock starts at 0 ms and gains one second
-    // per frame until it reaches currentTime (#64). This lets it get there.
-    void catchUpClock() {
-      for (uint32_t i = 0; i <= currentTime / 1000; i++) ui->update(true);
     }
 
     // Draws a frame and returns its texts, top to bottom.

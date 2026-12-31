@@ -92,6 +92,7 @@ void DisplayUI::setup() {
     clockHour   = random(12);
     clockMinute = random(60);
     clockSecond = random(60);
+    clockTime   = currentTime;
 #endif // ifdef RTC_DS3231
 
     // ===== MENUS ===== //

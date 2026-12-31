@@ -345,8 +345,6 @@ TEST_F(DisplayClockTest, TheTimeDoesNotAdvanceWithoutCurrentTime) {
 }
 
 TEST_F(DisplayClockTest, TheClockDoesNotRunFastAfterBoot) {
-  GTEST_SKIP() << "Known bug #64";
-
   ui->~DisplayUI();
   std::free(ui);
   createUi();
@@ -357,6 +355,24 @@ TEST_F(DisplayClockTest, TheClockDoesNotRunFastAfterBoot) {
   for (int i = 0; i < 90; i++) ui->update(true);  // no time passes
 
   EXPECT_EQ(start, shown());
+}
+
+TEST_F(DisplayClockTest, TheTimeAdvancesOnlyAfterAFullSecond) {
+  // The screen shows HH:MM and caches it until SET CLOCK is entered again.
+  const auto reentered = [this] {
+    click(BUTTON_A);
+    choose("SET CLOCK");
+    return shown();
+  };
+
+  ui->setTime(12, 30, 59);
+  EXPECT_EQ("12:30", reentered());
+
+  currentTime += 999;
+  EXPECT_EQ("12:30", reentered());
+
+  currentTime += 1;
+  EXPECT_EQ("12:31", reentered());
 }
 #endif
 
