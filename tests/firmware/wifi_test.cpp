@@ -391,20 +391,58 @@ TEST_F(WifiTest, ListWithoutADirectoryIsAnError) {
 }
 
 TEST_F(WifiTest, ListAnswersTheFileNamesAsJson) {
-  GTEST_SKIP() << "Known bug #146";
-
   writeContent("/web/a.txt", "a");
   writeContent("/web/b.txt", "b");
   wifi::startAP();
 
   const FakeResponse response = request("/list", { { "dir", "/web" } });
   DynamicJsonBuffer buffer;
+  JsonArray& names = buffer.parseArray(response.body.c_str());
 
   EXPECT_EQ(response.code, 200);
   EXPECT_EQ(response.type, "application/json");
-  EXPECT_TRUE(buffer.parse(response.body.c_str()).success()) << response.body;
-  EXPECT_TRUE(contains(response.body, "\"a.txt\""));
-  EXPECT_TRUE(contains(response.body, "\"b.txt\""));
+  EXPECT_EQ(response.body, "[\"a.txt\",\"b.txt\"]");
+  ASSERT_TRUE(names.success()) << response.body;
+  ASSERT_EQ(names.size(), 2u);
+  EXPECT_STREQ(names[0], "a.txt");
+  EXPECT_STREQ(names[1], "b.txt");
+}
+
+TEST_F(WifiTest, ListAnswersAnEmptyArrayForAnEmptyDirectory) {
+  ASSERT_TRUE(LittleFS.mkdir("/empty"));
+  wifi::startAP();
+
+  const FakeResponse response = request("/list", { { "dir", "/empty" } });
+
+  EXPECT_EQ(response.code, 200);
+  EXPECT_EQ(response.body, "[]");
+}
+
+TEST_F(WifiTest, ListEscapesQuotesAndBackslashesInNames) {
+  writeContent("/names/a\"b", "a");
+  writeContent("/names/c\\d", "c");
+  wifi::startAP();
+
+  const FakeResponse response = request("/list", { { "dir", "/names" } });
+  DynamicJsonBuffer buffer;
+  JsonArray& names = buffer.parseArray(response.body.c_str());
+
+  EXPECT_EQ(response.body, "[\"a\\\"b\",\"c\\\\d\"]");
+  ASSERT_TRUE(names.success()) << response.body;
+  ASSERT_EQ(names.size(), 2u);
+  EXPECT_STREQ(names[0], "a\"b");
+  EXPECT_STREQ(names[1], "c\\d");
+}
+
+// ArduinoJson 5 does not decode \u escapes, so only the raw body is checked.
+TEST_F(WifiTest, ListEscapesControlCharactersInNames) {
+  writeContent("/names/a\x01" "b\x1f", "a");
+  writeContent("/names/c\td\ne", "c");
+  wifi::startAP();
+
+  const FakeResponse response = request("/list", { { "dir", "/names" } });
+
+  EXPECT_EQ(response.body, "[\"a\\u0001b\\u001f\",\"c\\td\\ne\"]");
 }
 
 // ===== web files from PROGMEM ===== //

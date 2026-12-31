@@ -284,8 +284,6 @@ A test that runs into a known bug is written for the correct behavior and left p
 
 | Issue | Skipped case |
 | --- | --- |
-| [#144](https://github.com/darthjee/esp8266_deauther/issues/144) | A disabled digital LED (`LED_ANODE` false) is not turned off after boot |
-| [#146](https://github.com/darthjee/esp8266_deauther/issues/146) | `/list` returns garbage and invalid JSON |
 | [#147](https://github.com/darthjee/esp8266_deauther/issues/147) | With `attack_all_ch`, channel 0 is used and channel 11 never is |
 | [#148](https://github.com/darthjee/esp8266_deauther/issues/148) | A probe request keeps the end of a longer SSID |
 | [#149](https://github.com/darthjee/esp8266_deauther/issues/149) | An unknown scan mode leaves the scan running |
