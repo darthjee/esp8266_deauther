@@ -312,9 +312,10 @@ TEST_F(SettingsTest, SsidAndPasswordKeepTheirMaximumLengths) {
 }
 
 TEST_F(SettingsTest, AQuoteOrBackslashInTheCredentialsKeepsTheJsonValid) {
-  GTEST_SKIP() << "Known bug #142";
+  const char* ssid     = "my \"ssid\" \\\" \\";
+  const char* password = "pass\\word\\\\\"";
 
-  setCredentials("my \"ssid\"", "pass\\word");
+  setCredentials(ssid, password);
 
   settings::save();
 
@@ -323,8 +324,81 @@ TEST_F(SettingsTest, AQuoteOrBackslashInTheCredentialsKeepsTheJsonValid) {
   JsonObject& json = buffer.parseObject(content);
 
   ASSERT_TRUE(json.success());
-  EXPECT_STREQ(json["ssid"], "my \"ssid\"");
-  EXPECT_STREQ(json["password"], "pass\\word");
+  EXPECT_STREQ(json["ssid"], ssid);
+  EXPECT_STREQ(json["password"], password);
+}
+
+TEST_F(SettingsTest, ControlCharactersWithAShortEscapeRoundTripThroughTheJson) {
+  const char* ssid     = "a\b\f\n\r\tz";
+  const char* password = "line\nbreak\\n\ttab";
+
+  setCredentials(ssid, password);
+
+  settings::save();
+
+  String content = readSettingsFile();
+
+  EXPECT_GE(content.indexOf("\"ssid\":\"a\\b\\f\\n\\r\\tz\","), 0);
+
+  DynamicJsonBuffer buffer;
+  JsonObject& json = buffer.parseObject(content);
+
+  ASSERT_TRUE(json.success());
+  EXPECT_STREQ(json["ssid"], ssid);
+  EXPECT_STREQ(json["password"], password);
+}
+
+// ArduinoJson 5 does not decode \u00XX, so the file text is checked instead.
+TEST_F(SettingsTest, OtherControlCharactersAreWrittenAsUnicodeEscapes) {
+  setCredentials("\x01\x0b\x10\x1f ", "password");
+
+  settings::save();
+
+  EXPECT_GE(readSettingsFile().indexOf("\"ssid\":\"\\u0001\\u000b\\u0010\\u001f \","), 0);
+}
+
+TEST_F(SettingsTest, Utf8CredentialsAreWrittenUnchanged) {
+  const char* ssid     = "caf\xc3\xa9 \xe2\x98\x95";
+  const char* password = "senha\xc3\xa7\xc3\xa3o";
+
+  setCredentials(ssid, password);
+
+  settings::save();
+
+  String content = readSettingsFile();
+
+  EXPECT_GE(content.indexOf(String("\"ssid\":\"") + ssid + "\","), 0);
+  EXPECT_GE(content.indexOf(String("\"password\":\"") + password + "\","), 0);
+}
+
+TEST_F(SettingsTest, MaximumLengthCredentialsThatNeedEscapingAreNotTruncated) {
+  const std::string ssid(32, '\x01');
+  const std::string password(64, '"');
+
+  setCredentials(ssid.c_str(), password.c_str());
+
+  settings::save();
+
+  std::string escapedSsid;
+  std::string escapedPassword;
+
+  for (int i = 0; i < 32; i++) escapedSsid += "\\u0001";
+  for (int i = 0; i < 64; i++) escapedPassword += "\\\"";
+
+  String content = readSettingsFile();
+
+  EXPECT_GE(content.indexOf(("\"ssid\":\"" + escapedSsid + "\",").c_str()), 0);
+  EXPECT_GE(content.indexOf(("\"password\":\"" + escapedPassword + "\",").c_str()), 0);
+  EXPECT_TRUE(content.endsWith("\"displayTimeout\":600}"));
+}
+
+TEST_F(SettingsTest, ALanguageThatFillsItsFieldIsReadOnlyUpToTheFieldSize) {
+  settings::setWebSettings({ true, true, true, { 'd', 'e', 'u' } });
+
+  settings::save();
+
+  EXPECT_GE(readSettingsFile().indexOf("\"lang\":\"deu\","), 0);
+  EXPECT_GE(printSettings().indexOf("lang: deu\r\n"), 0);
 }
 
 // ===== print ===== //
@@ -344,14 +418,12 @@ TEST_F(SettingsTest, PrintShowsOneSettingPerLine) {
 }
 
 TEST_F(SettingsTest, PrintShowsTheCredentialsAsTheyAreSet) {
-  GTEST_SKIP() << "Known bug #143";
-
-  setCredentials("a,b{c}", "pass,\"word\"");
+  setCredentials("a,b{c}", "pass,\"word\\\n");
 
   String output = printSettings();
 
   EXPECT_GE(output.indexOf("ssid: a,b{c}\r\n"), 0);
-  EXPECT_GE(output.indexOf("password: pass,\"word\"\r\n"), 0);
+  EXPECT_GE(output.indexOf("password: pass,\"word\\\n\r\n"), 0);
 }
 
 // ===== getters and setters ===== //
