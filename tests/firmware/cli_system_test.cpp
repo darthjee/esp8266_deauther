@@ -3,9 +3,76 @@
 // run and print. All file names and contents are made up.
 #include "cli_fixture.h"
 
+#include <vector>
+
 namespace {
 
-class CliSystemTest : public CliTest {};
+class CliSystemTest : public CliTest {
+  protected:
+    // Records one second of the packet monitor for each of the counts.
+    void recordPackets(const std::vector<int>& counts) {
+      uint8_t frame[28] = { 0 };
+
+      output([&] {
+        scan.start(SCAN_MODE_SNIFFER, 0, SCAN_MODE_OFF, 0, false, 1);
+
+        for (int count : counts) {
+          for (int i = 0; i < count; i++) scan.sniffer(frame, sizeof(frame));
+          currentTime += 1001;
+          scan.update();
+        }
+      });
+    }
+
+    // Runs a draw command and returns the graph, without the command's echo.
+    std::string draw(const String& line) {
+      const std::string printed = run(line);
+      const size_t start        = printed.find("----|");
+
+      return start == std::string::npos ? printed : printed.substr(start);
+    }
+
+    // The whole graph. `top` and `middle` are the labels of the axis, and
+    // `bars` the filled rows of the last columns, the ones before being empty.
+    static std::string graph(int height, int width, int top, int middle, const std::vector<int>& bars) {
+      const std::string border = "----|" + std::string(64 * width, '=') + "|\r\n";
+      std::string expected     = border;
+
+      for (int row = height; row >= 0; row--) {
+        if (row == height) expected += label(top);
+        else if (row == height / 2) expected += label(middle);
+        else if (row == 0) expected += label(0);
+        else expected += "    ";
+        expected += '|';
+
+        for (size_t column = 0; column < 64; column++) {
+          const size_t first = 64 - bars.size();
+          const bool filled  = column >= first && bars[column - first] > row;
+
+          expected += std::string(width, filled ? '#' : ' ');
+        }
+        expected += "|\r\n";
+      }
+
+      expected += border + "    |";
+
+      for (int column = 0; column < 64; column++) {
+        std::string cell = column == 0 ? "63" : column == 32 ? "32" : column == 63 ? "0" : "";
+
+        if (cell.size() < static_cast<size_t>(width)) cell.resize(width, ' ');
+        expected += cell;
+      }
+      return expected + "|\r\n";
+    }
+
+  private:
+    // A number of the vertical axis, aligned to the right.
+    static std::string label(int value) {
+      const std::string number = std::to_string(value);
+
+      return std::string(4 - number.size(), ' ') + number;
+    }
+};
 class CliFileTest : public CliTest {
   protected:
     void SetUp() override {
@@ -105,29 +172,55 @@ TEST_F(CliSystemTest, DelayNeedsATime) {
 // ===== draw ===== //
 
 TEST_F(CliSystemTest, DrawsAnEmptyGraph) {
-  const std::string printed = run("draw");
-
-  EXPECT_EQ(countOf(printed, "----|" + std::string(128, '=') + "|"), 2u);
-  EXPECT_EQ(countOf(printed, "|" + std::string(128, ' ') + "|"), 26u);
-  EXPECT_TRUE(Contains(printed, "  25|"));
+  EXPECT_EQ(draw("draw"), graph(25, 2, 25, 12, {}));
 }
 
 TEST_F(CliSystemTest, DrawsThePacketsWithTheGivenSize) {
-  uint8_t frame[28] = { 0 };
+  recordPackets({ 10 });
 
-  output([&] {
-    scan.start(SCAN_MODE_SNIFFER, 0, SCAN_MODE_OFF, 0, false, 1);
-    for (int i = 0; i < 10; i++) scan.sniffer(frame, sizeof(frame));
-    currentTime += 1001;
-    scan.update();
-  });
+  EXPECT_EQ(draw("draw 4 1"), graph(4, 1, 10, 5, { 4 }));
+}
 
-  const std::string printed = run("draw 4 1");
+TEST_F(CliSystemTest, ScalesTheBarsToAMaximumAboveTheHeight) {
+  recordPackets({ 25, 50 });
 
-  EXPECT_EQ(countOf(printed, "----|" + std::string(64, '=') + "|"), 2u);
-  EXPECT_EQ(countOf(printed, std::string(63, ' ') + "#|"), 4u);
-  EXPECT_TRUE(Contains(printed, "  10|"));
-  EXPECT_TRUE(Contains(printed, "   5|"));
+  EXPECT_EQ(draw("draw"), graph(25, 2, 50, 25, { 13, 25 }));
+}
+
+TEST_F(CliSystemTest, LabelsAMaximumBelowTheHeight) {
+  recordPackets({ 5, 10 });
+
+  EXPECT_EQ(draw("draw"), graph(25, 2, 10, 5, { 13, 25 }));
+}
+
+TEST_F(CliSystemTest, DrawsTheBarsWithTheGivenWidth) {
+  recordPackets({ 5, 10 });
+
+  for (int width : { 1, 2, 5, 6, 10 }) {
+    EXPECT_EQ(draw(String("draw 4 ") + String(width)), graph(4, width, 10, 5, { 2, 4 })) << width;
+  }
+}
+
+TEST_F(CliSystemTest, LimitsTheWidthToTen) {
+  recordPackets({ 5, 10 });
+
+  for (const char* line : { "draw 4 11", "draw 4 1000" }) {
+    EXPECT_EQ(draw(line), graph(4, 10, 10, 5, { 2, 4 })) << line;
+  }
+}
+
+TEST_F(CliSystemTest, DrawsAtLeastOneCharacterPerBar) {
+  recordPackets({ 5, 10 });
+
+  for (const char* line : { "draw 4 0", "draw 4 -1", "draw 4 abc" }) {
+    EXPECT_EQ(draw(line), graph(4, 1, 10, 5, { 2, 4 })) << line;
+  }
+}
+
+TEST_F(CliSystemTest, ScalesAGraphHigherThan255Rows) {
+  recordPackets({ 20, 40 });
+
+  EXPECT_EQ(draw("draw 300 1"), graph(300, 1, 40, 20, { 150, 300 }));
 }
 
 // ===== reboot and rice ===== //

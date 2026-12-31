@@ -1168,13 +1168,20 @@ void CLI::runCommand(String input) {
 
     // ===== DRAW ===== //
     else if (eqlsCMD(0, CLI_DRAW)) {
+        const int maxWidth = 10;
+
         int height = 25;
         int width  = 2;
 
         if (list->size() >= 2) height = list->get(1).toInt();
 
         if (list->size() >= 3) width = list->get(2).toInt();
-        double scale = scan.getScaleFactor(height);
+
+        width = constrain(width, 1, maxWidth);
+
+        uint32_t maxPacket = scan.getMaxPacket();
+        double   scale     = maxPacket > 0 ? (double)height / maxPacket : 0;
+        uint32_t top       = maxPacket > 0 ? maxPacket : (uint32_t)height;
 
         prnt(String(DASH) + String(DASH) + String(DASH) + String(DASH) + String(VERTICALBAR)); // ----|
 
@@ -1184,14 +1191,11 @@ void CLI::runCommand(String input) {
         prntln(VERTICALBAR);
 
         for (int i = height; i >= 0; i--) {
-            char s[200];
+            char s[12];
 
-            if (i == height) sprintf(s, str(CLI_DRAW_OUTPUT).c_str(),
-                                     scan.getMaxPacket() > (uint32_t)height ? scan.getMaxPacket() : (uint32_t)height);
-            else if (i == height / 2) sprintf(s, str(CLI_DRAW_OUTPUT).c_str(),
-                                              scan.getMaxPacket() >
-                                              (uint32_t)height ? scan.getMaxPacket() / 2 : (uint32_t)height / 2);
-            else if (i == 0) sprintf(s, str(CLI_DRAW_OUTPUT).c_str(), 0);
+            if (i == height) snprintf(s, sizeof(s), str(CLI_DRAW_OUTPUT).c_str(), top);
+            else if (i == height / 2) snprintf(s, sizeof(s), str(CLI_DRAW_OUTPUT).c_str(), top / 2);
+            else if (i == 0) snprintf(s, sizeof(s), str(CLI_DRAW_OUTPUT).c_str(), 0);
             else {
                 s[0] = SPACE;
                 s[1] = SPACE;
@@ -1223,19 +1227,16 @@ void CLI::runCommand(String input) {
         prnt(String(SPACE) + String(SPACE) + String(SPACE) + String(SPACE) + String(VERTICALBAR));
 
         for (int j = 0; j < SCAN_PACKET_LIST_SIZE; j++) {
-            char   s[6];
-            String helper = String(PERCENT) + DASH + (String)width + D;
+            char number[4] = "";
 
-            if (j == 0) sprintf(s, helper.c_str(), SCAN_PACKET_LIST_SIZE - 1);
-            else if (j == SCAN_PACKET_LIST_SIZE / 2) sprintf(s, helper.c_str(), SCAN_PACKET_LIST_SIZE / 2);
-            else if (j == SCAN_PACKET_LIST_SIZE - 1) sprintf(s, helper.c_str(), 0);
-            else {
-                int k;
+            if (j == 0) snprintf(number, sizeof(number), "%d", SCAN_PACKET_LIST_SIZE - 1);
+            else if (j == SCAN_PACKET_LIST_SIZE / 2) snprintf(number, sizeof(number), "%d", SCAN_PACKET_LIST_SIZE / 2);
+            else if (j == SCAN_PACKET_LIST_SIZE - 1) snprintf(number, sizeof(number), "%d", 0);
 
-                for (k = 0; k < width; k++) s[k] = SPACE;
-                s[k] = ENDOFLINE;
-            }
-            prnt(s);
+            prnt(number);
+
+            // pad the cell to the width of a bar
+            for (int k = strlen(number); k < width; k++) prnt(SPACE);
         }
         prntln(VERTICALBAR);
     }
