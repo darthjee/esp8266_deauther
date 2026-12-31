@@ -62,5 +62,4 @@ The fonts are arrays in `esp8266_deauther/src/esp8266-oled-ssd1306-4.1.0/OLEDDis
 - The time shown can lag the real time by up to about 3 seconds, because of the cached text.
 - The clock needs a display. It is not available when [`displayInterface`](../../../settings.md#display-interface) is disabled.
 - Known bugs, documented here as they are today and not fixed by this page:
-  - [#63](https://github.com/darthjee/esp8266_deauther/issues/63): at 00:00:00 the random arrangement is re-rolled on every draw, so it flickers for that second.
   - [#64](https://github.com/darthjee/esp8266_deauther/issues/64): on boards without a DS3231 the software clock runs fast for the first seconds after boot.
