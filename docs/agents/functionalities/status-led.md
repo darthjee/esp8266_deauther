@@ -77,9 +77,3 @@ A single pin, `HIGHLIGHT_LED` (16), set by three board blocks in `A_config.h`: `
 - **MY92xx boards write the brightness channel in every mode.** `setColor()` always writes `LED_MODE_BRIGHTNESS` into `LED_MY92_CH_BRIGHTNESS` (channel 3), including in off mode and at boot. On an MY9291 that channel is presumably white, so a lamp may glow faintly instead of going dark. Found by reading the code, not tested on a device.
 - No web or display control over the status LED itself — only the separate highlight LED has a menu toggle.
 - Behavior was checked by reading the code, not tested on a device.
-
-### Known bugs
-
-Fixing these is tracked in separate issues. The page documents current behavior, not the intended behavior:
-
-- [#144](https://github.com/darthjee/esp8266_deauther/issues/144): with `ledEnabled` false, a digital LED with `LED_ANODE` false is not written to after boot, so it can stay lit. Found by reading the code, not reproduced on a device.
