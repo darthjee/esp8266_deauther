@@ -32,8 +32,8 @@ There is no settings screen. The only display involvement is the `Resetting...` 
 
 - `settings::load()`, called from `setup()`: reads the blob, and if `magic_num` matches, adopts it, overwrites the three version fields with the compiled-in version, and saves again; if it does not match, calls `reset()` and saves. Either way it repairs an invalid station or AP MAC with a random one.
 - Changing a setting goes through the `set*` setters, each of which marks the in-memory copy as changed. A change takes effect immediately; it is not persisted until a save.
-- `settings::save(force)` writes to EEPROM only when `force` is passed or a setting changed since the last save, then writes `/settings.json` and clears the changed flag.
-- `settings::print()` dumps the same data to the serial console in a flattened, human-readable form; it runs on `get settings`.
+- `settings::save(force)` writes to EEPROM only when `force` is passed or a setting changed since the last save, then writes `/settings.json` (string values are JSON-escaped) and clears the changed flag.
+- `settings::print()` dumps the same data to the serial console as one `name: value` line each, with values unescaped, as they are set; it runs on `get settings`.
 
 ### Autosave
 
@@ -90,5 +90,3 @@ There is no settings screen. The only display involvement is the `Resetting...` 
 Fixing these is tracked in separate issues. The page documents current behavior, not the intended behavior:
 
 - [#82](https://github.com/darthjee/esp8266_deauther/issues/82): `settings::reset()` never assigns `data.autosave`, so the `AUTOSAVE_ENABLED`/`AUTOSAVE_TIME` defaults in `A_config.h` reach no code path and a reset can leave autosave disabled with whatever value happened to be in memory.
-- [#142](https://github.com/darthjee/esp8266_deauther/issues/142): a quote or backslash in the access point SSID or password produces invalid `/settings.json`.
-- [#143](https://github.com/darthjee/esp8266_deauther/issues/143): `get settings` alters an SSID or password containing commas, braces or quotes, because `settings::print()` removes or replaces those characters in the values too.
