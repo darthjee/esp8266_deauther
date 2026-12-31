@@ -44,7 +44,7 @@ Four subsections, all from `esp8266_deauther/wifi.cpp` unless stated otherwise:
 | `/lang/<code>.lang` | GET | one translation file per language |
 | `/lang/default.lang` | GET | the file for the current [`lang`](../../../settings.md#lang) setting |
 | `/run?cmd=<command>` | GET | runs a command line command; answers `OK` immediately |
-| `/list?dir=<path>` | GET | lists a LittleFS directory as JSON |
+| `/list?dir=<path>` | GET | lists a LittleFS directory as a JSON array of file names |
 | `/attack.json` | GET | the live attack status |
 | anything else | GET | a file from LittleFS, else `index.html` (the captive portal, while on) or `404 FileNotFound` |
 
