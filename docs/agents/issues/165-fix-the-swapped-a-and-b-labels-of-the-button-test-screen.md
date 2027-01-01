@@ -1,30 +1,50 @@
-# Fix the swapped A and B labels of the button test screen
+## Description
 
-## Context
+The button test screen displays the state of button A under the `B:` label and button B under the `A:` label.
 
-The button test screen displays button state with swapped labels: button A's state is shown under the label `B:` and button B's state is shown under the label `A:`. This is a mismatch between the display labels defined in `esp8266_deauther/language.h` and the button objects read by `DisplayUI::drawButtonTest()`.
+`DisplayUI::drawButtonTest()` reads `a` when drawing `D_A` and `b` when drawing `D_B`, but `esp8266_deauther/language.h` currently defines `D_A` as `"B:"` and `D_B` as `"A:"`. The host regression test reproduces this mismatch; it is currently skipped as a known bug.
 
-The root cause is that `D_A` is defined as `"B:"` and `D_B` is defined as `"A:"`, while the draw function reads button `a` for `D_A` and button `b` for `D_B`. This swap was reproduced with firmware unit tests and is currently being skipped as a known bug.
+## Steps to reproduce
 
-## What needs to be done
+1. Run `screen mode buttontest`.
+2. Hold button A.
 
-1. **Correct the button-test label constants** in `esp8266_deauther/language.h`:
-   - Change `D_A` from `"B:"` to `"A:"`
-   - Change `D_B` from `"A:"` to `"B:"`
+The row labelled `B:` shows `true`. The mismatch was reproduced with firmware unit tests, not on physical hardware.
 
-2. **Enable the regression test** in `tests/firmware/display_screen_test.cpp`:
-   - Remove the known-bug skip annotation from `DisplayScreenTest.ButtonTestLabelsAAndB`
-   - This test verifies that button A pressed shows `A:true` and button B shows `B:false` (and vice versa)
+## Expected behavior
 
-3. **Verify no hardware-specific behavior is affected**:
-   - The labels are tied directly to firmware button objects `a` and `b`, not board profiles
-   - No other display labels, button inputs, or board configuration should be changed
-   - This is a label-only fix; button behavior and API remain unchanged
+Each button test row identifies the same button whose state it displays: button A is labelled `A:` and button B is labelled `B:`. The test should verify both buttons independently.
+
+## Scope and chosen approach
+
+Correct the two button-test label constants in `esp8266_deauther/language.h` so `D_A` is `"A:"` and `D_B` is `"B:"`. Keep `DisplayUI::drawButtonTest()` reading the corresponding `a` and `b` button objects.
+
+The labels are tied directly to the firmware's A/B button objects. No board-specific label reversal is documented in the board profiles, and both display test build variants use this same logical mapping. Therefore, fixing the labels is preferable to preserving or documenting the swap as hardware-specific behavior.
+
+Out of scope: changing button pin assignments, button behavior, other display labels, or the board profiles.
+
+## Compatibility and impact
+
+This changes only the text shown on the button test screen. Button inputs and all other display behavior remain unchanged; no settings, APIs, persistence, or board configuration are affected. No hardware-specific or security impact is expected.
+
+## Testing
+
+- Enable `DisplayScreenTest.ButtonTestLabelsAAndB` in `tests/firmware/display_screen_test.cpp` by removing its known-bug skip.
+- Verify A pressed/B released renders `A:true` and `B:false`, and B pressed/A released renders `A:false` and `B:true`.
+- Run `.claude/scripts/check_firmware_tests.sh` and `.claude/scripts/check_firmware.sh`.
+
+## Files
+
+- `esp8266_deauther/language.h`
+- `tests/firmware/display_screen_test.cpp`
+
+## Notes
+
+Found while testing the display UI (#137). The test `DisplayScreenTest.ButtonTestLabelsAAndB` is already written for the expected behavior and is skipped with this issue number.
 
 ## Acceptance criteria
 
-- [ ] `D_A` and `D_B` constants in `esp8266_deauther/language.h` are corrected
-- [ ] `DisplayScreenTest.ButtonTestLabelsAAndB` test is unskipped and passes
-- [ ] All firmware unit tests pass
-- [ ] Firmware builds successfully
-- [ ] Button inputs and other display behavior are unchanged
+- The button test screen labels button A as `A:` and button B as `B:` while showing each corresponding input state.
+- The regression test is enabled and verifies both buttons independently.
+- Firmware unit tests pass and the firmware compiles.
+
