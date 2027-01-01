@@ -304,15 +304,11 @@ TEST_F(CliSendTest, SendsNothingWithMissingOrExtraArguments) {
 }
 
 TEST_F(CliSendTest, SendsNoDeauthFrameToAnInvalidAddress) {
-  GTEST_SKIP() << "Known bug #154";
-
   EXPECT_TRUE(Contains(run("send deauth bogus 00:aa:bb:cc:dd:02 3 6"), "ERROR: MAC address invalid"));
   EXPECT_TRUE(fake::radio.frames.empty());
 }
 
 TEST_F(CliSendTest, SendsNoBeaconOrProbeFromAnInvalidAddress) {
-  GTEST_SKIP() << "Known bug #154";
-
   run("send beacon bogus fake 6");
   run("send probe bogus fake 6");
   EXPECT_TRUE(fake::radio.frames.empty());
