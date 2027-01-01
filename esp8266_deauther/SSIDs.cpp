@@ -17,6 +17,8 @@ void SSIDs::load() {
     JsonObject& obj = parseJSONFile(FILE_PATH, jsonBuffer);
     JsonArray & arr = obj.get<JsonArray>(str(SS_JSON_SSIDS));
 
+    randomMode = obj.get<bool>(str(SS_JSON_RANDOM));
+
     for (uint32_t i = 0; i < arr.size() && i < SSID_LIST_SIZE; i++) {
         JsonArray& tmpArray = arr.get<JsonVariant>(i);
         internal_add(tmpArray.get<String>(0), tmpArray.get<bool>(1), tmpArray.get<int>(2));
@@ -155,9 +157,9 @@ String SSIDs::getEncStr(int num) {
 void SSIDs::remove(int num) {
     if (!check(num)) return;
 
-    internal_remove(num);
     prnt(SS_REMOVED);
     prntln(getName(num));
+    internal_remove(num);
     changed = true;
 }
 
@@ -220,7 +222,7 @@ void SSIDs::cloneSelected(bool force) {
         int apCount = accesspoints.count();
 
         for (int i = 0; i < apCount; i++) {
-            if (accesspoints.getSelected(i)) add(accesspoints.getSSID(i), accesspoints.getEnc(i) != 0, clones, force);
+            if (accesspoints.getSelected(i)) add(accesspoints.getSSID(i), accesspoints.getEnc(i) != ENC_TYPE_NONE, clones, force);
         }
     }
 }

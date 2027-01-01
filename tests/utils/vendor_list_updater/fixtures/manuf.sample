@@ -1,0 +1,9 @@
+# Ethernet address block, from the IEEE Public OUI and Company_Id Assignments.
+# Wireshark-style manuf sample, used only for testing update_manuf.py.
+
+00:00:00	Acme
+00:00:01	Acme	Acme Corp.
+00:00:02	Globex
+00:00:03	VeryLongVendorName
+00:00:04:00:00:00/28	SkippedVendor
+D4:A3:33	Soylent

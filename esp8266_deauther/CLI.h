@@ -30,6 +30,7 @@ extern uint32_t  autosaveTime;
 extern String macToStr(const uint8_t* mac);
 extern bool strToMac(String macStr, uint8_t* mac);
 extern bool strToIP(String ipStr, uint8_t* ip);
+extern String ipToStr(const uint8_t* ip);
 extern void strToColor(String str, uint8_t* buf);
 extern void readFileToSerial(String path, bool showLineNum);
 extern bool readFile(String path, String& buf);
@@ -51,6 +52,7 @@ class CLI {
 
         void enable();
         void disable();
+        bool isEnabled() const { return enabled; }
 
         void update();
         void stop();

@@ -55,7 +55,7 @@
 	"setting_serial": "启用串口控制界面.\n推荐不要关闭。",
 	"setting_serialEcho": "开启串口输入回显",
 	"setting_web": "启用Web界面。",
-	"settings_webSpiffs": "对所有文件启用 SPIFFS",
+	"setting_webSpiffs": "对所有文件启用 SPIFFS",
 	"setting_led": "启用 (RGB) LED灯。",
 	"setting_maxch": "扫描的最大信道。\nUS = 11, EU = 13, Japan = 14.",
 	"setting_macAP": "接入点模式下的MAC地址。\n只有在接入点模式开启时才会改变MAC地址。",

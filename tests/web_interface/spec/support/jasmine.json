@@ -1,0 +1,11 @@
+{
+  "spec_dir": "tests/web_interface/spec",
+  "spec_files": [
+    "**/*.spec.js"
+  ],
+  "helpers": [],
+  "env": {
+    "stopSpecOnExpectationFailure": false,
+    "random": false
+  }
+}

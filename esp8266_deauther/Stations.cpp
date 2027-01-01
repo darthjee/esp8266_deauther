@@ -61,7 +61,7 @@ void Stations::removeOldest() {
     int c      = count();
 
     for (int i = 1; i < c; i++) {
-        if (*getTime(i) > *getTime(oldest)) oldest = i;
+        if (*getTime(i) < *getTime(oldest)) oldest = i;
     }
     internal_remove(oldest);
     changed = true;
@@ -278,7 +278,7 @@ void Stations::deselect(String ssid) {
 }
 
 void Stations::remove(String ssid) {
-    for (int i = 0; i < list->size(); i++) {
+    for (int i = list->size() - 1; i >= 0; i--) {
         if (getAPStr(i).equalsIgnoreCase(ssid)) remove(i);
     }
 }

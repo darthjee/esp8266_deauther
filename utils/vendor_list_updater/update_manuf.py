@@ -10,28 +10,34 @@ import argparse
 from urllib.request import urlopen
 
 WS_MANUF_FILE_URL = "https://code.wireshark.org/review/gitweb?p=wireshark.git;a=blob_plain;f=manuf"
-macs = []
-vendors = []
-tempVendors = []
+DEFAULT_SMALL_LIMIT = 1000
 
 def padhex(s):
     return '0x' + s[2:].zfill(2)
 
-def parse_options():
+def positive_int(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer: " + value)
+    return number
+
+def parse_options(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("-o", "--output", help="Output file name for macs list", required=True)
-    parser.add_argument("-s", "--small", action='store_true', help="Generate small file only with most used 10 000 macs")
+    parser.add_argument("-s", "--small", nargs='?', const=DEFAULT_SMALL_LIMIT, default=None,
+                        type=positive_int, metavar='N',
+                        help="Keep only the N vendors with the most OUIs and their MAC prefixes (N defaults to %(const)s)")
     parser.add_argument("-u", "--url", help="Wireshark oui/manuf file url")
 
-    opt = parser.parse_args()
+    opt = parser.parse_args(argv)
 
     return opt
 
-def generate_lists(url, output, small):
+def generate_lists(url, output, limit):
 
-    global tempVendors
-    global vendors
-    global macs
+    tempVendors = []
+    vendors = []
+    macs = []
 
     if url:
         data = urlopen(url)
@@ -60,10 +66,10 @@ def generate_lists(url, output, small):
             if not inList:
                 tempVendors.append([short_desc, 1])
 
-    if small:
+    if limit is not None:
         tempVendors.sort(key=lambda x: x[1])
         tempVendors.reverse()
-        #tempVendors = tempVendors[:1000]
+        tempVendors = tempVendors[:limit]
 
     for vendor in tempVendors:
         vendors.append(vendor[0])
@@ -84,14 +90,10 @@ def generate_lists(url, output, small):
                     index = vendors.index(vendor)
                     macs.append([mac, index])
 
-    generate_files(output)
+    generate_files(output, vendors, macs)
 
 
-def generate_files(output):
-    global tempVendors
-    global vendors
-    global macs
-
+def generate_files(output, vendors, macs):
     # 'vendors' list
     vendorsTxt = ""
     for vendor in vendors:
@@ -139,6 +141,9 @@ def generate_files(output):
 
     print("Done.")
 
-if __name__ == "__main__":
-    options = parse_options()
+def main(argv=None):
+    options = parse_options(argv)
     generate_lists(options.url, options.output, options.small)
+
+if __name__ == "__main__":
+    main()

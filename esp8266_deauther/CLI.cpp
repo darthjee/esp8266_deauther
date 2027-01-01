@@ -36,7 +36,7 @@ void CLI::enable() {
 }
 
 void CLI::disable() {
-    enabled = true;
+    enabled = false;
     prntln(CLI_SERIAL_DISABLED);
 }
 
@@ -383,7 +383,10 @@ void CLI::runCommand(String input) {
         if (eqlsCMD(1, CLI_AP)) mode = 0;
         else if (eqlsCMD(1, CLI_STATION)) mode = 1;
         else if (eqlsCMD(1, CLI_NAME)) mode = 2;
-        else parameterError(list->get(1));
+        else {
+            parameterError(list->get(1));
+            return;
+        }
 
         if (id >= 0) {
             if (mode == 0) select ? accesspoints.select(id) : accesspoints.deselect(id);
@@ -421,8 +424,12 @@ void CLI::runCommand(String input) {
             int    i      = 3;
 
             if (eqlsCMD(2, CLI_AP)) {
-                ssid = accesspoints.getSSID(list->get(3).toInt());
-                wpa2 = accesspoints.getEncStr(list->get(3).toInt()) != " - ";
+                int id = list->get(3).toInt();
+
+                if (!accesspoints.check(id)) return;
+
+                ssid = accesspoints.getSSID(id);
+                wpa2 = accesspoints.getEnc(id) != ENC_TYPE_NONE;
                 i    = 4;
             }
 
@@ -446,19 +453,29 @@ void CLI::runCommand(String input) {
     else if ((list->size() >= 3) && eqlsCMD(0, CLI_ADD) && eqlsCMD(1, CLI_NAME)) {
         String  name = list->get(2);
         String  mac;
-        uint8_t channel = wifi_channel;
+        uint8_t channel     = wifi_channel;
+        uint8_t explicitCh  = 0;
+        bool    hasExplicit = false;
         String  bssid;
         bool    selected = false;
         bool    force    = false;
 
         for (int i = 3; i < list->size(); i++) {
             if (eqlsCMD(i, CLI_MAC)) mac = list->get(i + 1);
-            else if (eqlsCMD(i, CLI_AP)) mac = accesspoints.getMacStr(list->get(i + 1).toInt());
-            else if (eqlsCMD(i, CLI_STATION)) {
-                mac   = stations.getMacStr(list->get(i + 1).toInt());
-                bssid = stations.getAPMacStr(list->get(i + 1).toInt());
+            else if (eqlsCMD(i, CLI_AP)) {
+                int id = list->get(i + 1).toInt();
+                mac     = accesspoints.getMacStr(id);
+                channel = accesspoints.getCh(id);
+            } else if (eqlsCMD(i, CLI_STATION)) {
+                int id = list->get(i + 1).toInt();
+                mac     = stations.getMacStr(id);
+                bssid   = stations.getAPMacStr(id);
+                channel = stations.getCh(id);
             }
-            else if (eqlsCMD(i, CLI_CHANNEL)) channel = (uint8_t)list->get(i + 1).toInt();
+            else if (eqlsCMD(i, CLI_CHANNEL)) {
+                explicitCh  = (uint8_t)list->get(i + 1).toInt();
+                hasExplicit = true;
+            }
             else if (eqlsCMD(i, CLI_BSSID)) bssid = list->get(i + 1);
             else if (eqlsCMD(i, CLI_SELECT)) {
                 selected = true;
@@ -472,6 +489,8 @@ void CLI::runCommand(String input) {
             }
             i++;
         }
+
+        if (hasExplicit) channel = explicitCh;
 
         if (name.length() == 0) prntln(CLI_ERROR_NAME_LEN);
         else if (mac.length() == 0) prntln(CLI_ERROR_MAC_LEN);
@@ -540,6 +559,8 @@ void CLI::runCommand(String input) {
             else if (eqlsCMD(1, CLI_AP)) accesspoints.removeAll();
             else if (eqlsCMD(1, CLI_STATION)) stations.removeAll();
             else parameterError(list->get(1));
+        } else if (!isInt(list->get(2))) {
+            parameterError(list->get(2));
         } else {
             if (eqlsCMD(1, CLI_SSID)) ssids.remove(list->get(2).toInt());
             else if (eqlsCMD(1, CLI_NAME)) names.remove(list->get(2).toInt());
@@ -552,7 +573,15 @@ void CLI::runCommand(String input) {
     // ===== RANDOM ===== //
     // enable random <interval>
     else if (eqlsCMD(0, CLI_ENABLE) && eqlsCMD(1, CLI_RANDOM) && (list->size() == 3)) {
-        ssids.enableRandom(getTime(list->get(2)));
+        String interval = list->get(2);
+        int    value    = interval.toInt();
+
+        if (value < 0) value = -value;
+
+        if (interval.substring(interval.length() - 3).equalsIgnoreCase(str(STR_MIN)) ||
+            (interval.charAt(interval.length() - 1) == M)) value *= 60;
+
+        ssids.enableRandom(value);
     }
 
     // disable random
@@ -615,6 +644,15 @@ void CLI::runCommand(String input) {
     else if ((eqlsCMD(0, CLI_LOAD) || eqlsCMD(0, CLI_SAVE)) && (list->size() >= 1) && (list->size() <= 3)) {
         bool load = eqlsCMD(0, CLI_LOAD);
 
+        // only SSIDs and names can use another file
+        if ((list->size() == 3) && (eqlsCMD(1, CLI_ALL) || eqlsCMD(1, CLI_SETTING))) {
+            prnt(CLI_ERROR);
+            prnt(CLI_ERROR_FILE_PARAMETER_A);
+            prnt(list->get(2));
+            prntln(CLI_ERROR_FILE_PARAMETER_B);
+            return;
+        }
+
         if ((list->size() == 1) || eqlsCMD(1, CLI_ALL)) {
             load ? ssids.load() : ssids.save(false);
             load ? names.load() : names.save(false);
@@ -627,7 +665,6 @@ void CLI::runCommand(String input) {
         if (list->size() == 3) { // Todo: check if -f or filename
             if (eqlsCMD(1, CLI_SSID)) load ? ssids.load(list->get(2)) : ssids.save(true, list->get(2));
             else if (eqlsCMD(1, CLI_NAME)) load ? names.load(list->get(2)) : names.save(true, list->get(2));
-            // else if (eqlsCMD(1, CLI_SETTING)) load ? settings::load(list->get(2)) : settings::save(true, list->get(2));
             else parameterError(list->get(1));
         } else {
             if (eqlsCMD(1, CLI_SSID)) load ? ssids.load() : ssids.save(true);
@@ -711,7 +748,7 @@ void CLI::runCommand(String input) {
         else if (eqls(str, S_JSON_SSID)) prntln(settings::getAccessPointSettings().ssid);
         else if (eqls(str, S_JSON_PASSWORD)) prntln(settings::getAccessPointSettings().password);
         else if (eqls(str, S_JSON_HIDDEN)) prntln(settings::getAccessPointSettings().hidden);
-        else if (eqls(str, S_JSON_IP)) prntln(settings::getAccessPointSettings().ip);
+        else if (eqls(str, S_JSON_IP)) prntln(ipToStr(settings::getAccessPointSettings().ip));
 
         // Web
         else if (eqls(str, S_JSON_WEBINTERFACE)) prntln(settings::getWebSettings().enabled);
@@ -763,8 +800,12 @@ void CLI::runCommand(String input) {
 
         // WiFi
         else if (eqls(str, S_JSON_CHANNEL)) newSettings.wifi.channel = unsignedVal;
-        else if (eqls(str, S_JSON_MACST)) strToMac(strVal, newSettings.wifi.mac_st);
-        else if (eqls(str, S_JSON_MACAP)) strToMac(strVal, newSettings.wifi.mac_ap);
+        else if (eqls(str, S_JSON_MACST)) {
+            if (!strToMac(strVal, newSettings.wifi.mac_st)) return;
+        }
+        else if (eqls(str, S_JSON_MACAP)) {
+            if (!strToMac(strVal, newSettings.wifi.mac_ap)) return;
+        }
 
         // Sniffer
         else if (eqls(str, S_JSON_CHTIME)) newSettings.sniffer.channel_time = unsignedVal;
@@ -774,7 +815,12 @@ void CLI::runCommand(String input) {
         else if (eqls(str, S_JSON_SSID)) strncpy(newSettings.ap.ssid, strVal.c_str(), 32);
         else if (eqls(str, S_JSON_PASSWORD)) strncpy(newSettings.ap.password, strVal.c_str(), 64);
         else if (eqls(str, S_JSON_HIDDEN)) newSettings.ap.hidden = boolVal;
-        else if (eqls(str, S_JSON_IP)) strToIP(strVal, newSettings.ap.ip);
+        else if (eqls(str, S_JSON_IP)) {
+            if (!strToIP(strVal, newSettings.ap.ip)) {
+                parameterError(strVal);
+                return;
+            }
+        }
 
         // Web
         else if (eqls(str, S_JSON_WEBINTERFACE)) newSettings.web.enabled = boolVal;
@@ -1027,8 +1073,8 @@ void CLI::runCommand(String input) {
     // ===== SEND ===== //
     // send deauth <apMac> <stMac> <rason> <channel>
     else if (eqlsCMD(0, CLI_SEND) && (list->size() == 6) && eqlsCMD(1, CLI_DEAUTH)) {
-        uint8_t apMac[6];
-        uint8_t stMac[6];
+        uint8_t apMac[6] = { 0 };
+        uint8_t stMac[6] = { 0 };
         strToMac(list->get(2), apMac);
         strToMac(list->get(3), stMac);
         uint8_t reason  = list->get(4).toInt();
@@ -1042,7 +1088,7 @@ void CLI::runCommand(String input) {
 
     // send beacon <mac> <ssid> <ch> [wpa2]
     else if (eqlsCMD(0, CLI_SEND) && (list->size() >= 5) && eqlsCMD(1, CLI_BEACON)) {
-        uint8_t mac[6];
+        uint8_t mac[6] = { 0 };
         strToMac(list->get(2), mac);
         uint8_t channel = list->get(4).toInt();
         String  ssid    = list->get(3);
@@ -1056,7 +1102,7 @@ void CLI::runCommand(String input) {
 
     // send probe <mac> <ssid> <ch>
     else if (eqlsCMD(0, CLI_SEND) && (list->size() == 5) && eqlsCMD(1, CLI_PROBE)) {
-        uint8_t mac[6];
+        uint8_t mac[6] = { 0 };
         strToMac(list->get(2), mac);
         uint8_t channel = list->get(4).toInt();
         String  ssid    = list->get(3);
@@ -1088,12 +1134,12 @@ void CLI::runCommand(String input) {
     }
 
     // ===== LED ===== //
-    // led <r> <g> <b> [<brightness>]
+    // led <r> <g> <b>
     else if ((list->size() == 4) && eqlsCMD(0, CLI_LED)) {
         led::setColor(list->get(1).toInt(), list->get(2).toInt(), list->get(3).toInt());
     }
 
-    // led <#rrggbb> [<brightness>]
+    // led <#rrggbb>
     else if ((list->size() == 2) &&
              eqlsCMD(0, CLI_LED) && (list->get(1).charAt(0) == HASHSIGN)) {
         uint8_t c[3];
@@ -1130,13 +1176,20 @@ void CLI::runCommand(String input) {
 
     // ===== DRAW ===== //
     else if (eqlsCMD(0, CLI_DRAW)) {
+        const int maxWidth = 10;
+
         int height = 25;
         int width  = 2;
 
         if (list->size() >= 2) height = list->get(1).toInt();
 
         if (list->size() >= 3) width = list->get(2).toInt();
-        double scale = scan.getScaleFactor(height);
+
+        width = constrain(width, 1, maxWidth);
+
+        uint32_t maxPacket = scan.getMaxPacket();
+        double   scale     = maxPacket > 0 ? (double)height / maxPacket : 0;
+        uint32_t top       = maxPacket > 0 ? maxPacket : (uint32_t)height;
 
         prnt(String(DASH) + String(DASH) + String(DASH) + String(DASH) + String(VERTICALBAR)); // ----|
 
@@ -1146,14 +1199,11 @@ void CLI::runCommand(String input) {
         prntln(VERTICALBAR);
 
         for (int i = height; i >= 0; i--) {
-            char s[200];
+            char s[12];
 
-            if (i == height) sprintf(s, str(CLI_DRAW_OUTPUT).c_str(),
-                                     scan.getMaxPacket() > (uint32_t)height ? scan.getMaxPacket() : (uint32_t)height);
-            else if (i == height / 2) sprintf(s, str(CLI_DRAW_OUTPUT).c_str(),
-                                              scan.getMaxPacket() >
-                                              (uint32_t)height ? scan.getMaxPacket() / 2 : (uint32_t)height / 2);
-            else if (i == 0) sprintf(s, str(CLI_DRAW_OUTPUT).c_str(), 0);
+            if (i == height) snprintf(s, sizeof(s), str(CLI_DRAW_OUTPUT).c_str(), top);
+            else if (i == height / 2) snprintf(s, sizeof(s), str(CLI_DRAW_OUTPUT).c_str(), top / 2);
+            else if (i == 0) snprintf(s, sizeof(s), str(CLI_DRAW_OUTPUT).c_str(), 0);
             else {
                 s[0] = SPACE;
                 s[1] = SPACE;
@@ -1185,19 +1235,16 @@ void CLI::runCommand(String input) {
         prnt(String(SPACE) + String(SPACE) + String(SPACE) + String(SPACE) + String(VERTICALBAR));
 
         for (int j = 0; j < SCAN_PACKET_LIST_SIZE; j++) {
-            char   s[6];
-            String helper = String(PERCENT) + DASH + (String)width + D;
+            char number[4] = "";
 
-            if (j == 0) sprintf(s, helper.c_str(), SCAN_PACKET_LIST_SIZE - 1);
-            else if (j == SCAN_PACKET_LIST_SIZE / 2) sprintf(s, helper.c_str(), SCAN_PACKET_LIST_SIZE / 2);
-            else if (j == SCAN_PACKET_LIST_SIZE - 1) sprintf(s, helper.c_str(), 0);
-            else {
-                int k;
+            if (j == 0) snprintf(number, sizeof(number), "%d", SCAN_PACKET_LIST_SIZE - 1);
+            else if (j == SCAN_PACKET_LIST_SIZE / 2) snprintf(number, sizeof(number), "%d", SCAN_PACKET_LIST_SIZE / 2);
+            else if (j == SCAN_PACKET_LIST_SIZE - 1) snprintf(number, sizeof(number), "%d", 0);
 
-                for (k = 0; k < width; k++) s[k] = SPACE;
-                s[k] = ENDOFLINE;
-            }
-            prnt(s);
+            prnt(number);
+
+            // pad the cell to the width of a bar
+            for (int k = strlen(number); k < width; k++) prnt(SPACE);
         }
         prntln(VERTICALBAR);
     }
@@ -1230,7 +1277,7 @@ void CLI::runCommand(String input) {
             } else if (eqlsCMD(i, CLI_CAPTIVEPORTAL)) {
                 captivePortal = true;
             } else {
-                parameterError(list->get(1));
+                parameterError(list->get(i));
             }
         }
 
@@ -1245,11 +1292,14 @@ void CLI::runCommand(String input) {
     // ===== SCREEN ===== //
     // screen mode <menu/packetmonitor/buttontest/loading>
     else if (eqlsCMD(0, CLI_SCREEN) && eqlsCMD(1, CLI_MODE)) {
-        if (eqlsCMD(2, CLI_MODE_BUTTONTEST)) displayUI.mode = DISPLAY_MODE::BUTTON_TEST;
-        else if (eqlsCMD(2, CLI_MODE_PACKETMONITOR)) displayUI.mode = DISPLAY_MODE::PACKETMONITOR;
-        else if (eqlsCMD(2, CLI_MODE_LOADINGSCREEN)) displayUI.mode = DISPLAY_MODE::LOADSCAN;
-        else if (eqlsCMD(2, CLI_MODE_MENU)) displayUI.mode = DISPLAY_MODE::MENU;
-        else parameterError(list->get(2));
+        if (eqlsCMD(2, CLI_MODE_BUTTONTEST)) displayUI.setMode(DISPLAY_MODE::BUTTON_TEST);
+        else if (eqlsCMD(2, CLI_MODE_PACKETMONITOR)) displayUI.setMode(DISPLAY_MODE::PACKETMONITOR);
+        else if (eqlsCMD(2, CLI_MODE_LOADINGSCREEN)) displayUI.setMode(DISPLAY_MODE::LOADSCAN);
+        else if (eqlsCMD(2, CLI_MODE_MENU)) displayUI.setMode(DISPLAY_MODE::MENU);
+        else {
+            parameterError(list->get(2));
+            return;
+        }
         prntln(CLI_CHANGED_SCREEN);
     }
 

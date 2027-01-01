@@ -17,7 +17,6 @@
   - [`webInterface`](#web-interface)
   - [`webSpiffs`](#web-spiffs)
   - [`ledEnabled`](#ledEnabled)
-  - [`maxCh`](#max-ch)
   - [`macAP`](#macap)
   - [`macSt`](#macst)
   - [`chTime`](#ch-time)
@@ -54,7 +53,7 @@ Default WiFi channel that is used when starting.
 Hides the access point that is used for the web interface (if enabled).   
 
 ## CAPTIVEPORTAL
-`bool captivePortal = true;`  
+`bool captivePortal = false;`  
 Enables captive portal for access point (if enabled).  
 
 ## LANG
@@ -81,14 +80,15 @@ To disable the display timeout, set it to 0.
 
 ## SERIAL-INTERFACE
 `bool serialInterface = true;`  
-Enables serial interface.  
+Key for `get`/`set`: `serial`.  
+Read once in `setup()`: when `false`, a warning is printed and `Serial.end()` is called (serial goes silent), but the autostart script and the web `/run` endpoint still run.  
 
 ## SERIAL-ECHO
 `bool serialEcho = true`  
 Enables echo for each incoming message over serial.  
 
 ## WEB-INTERFACE
-`bool webInterface = false;`  
+`bool webInterface = true;`  
 Enables web interface.  
 
 ## WEB-SPIFFS
@@ -99,12 +99,6 @@ Can lead to longer loading times but it nice if you need to edit the web files r
 ## LEDENABLED
 `bool ledEnabled = true`  
 Enables the (RGB) LED feature.  
-
-## MAX-CH
-`uint8_t maxCh = 13;`  
-Max channel to scan on.  
-US = 11, EU = 13, Japan = 14.  
-For more information click [here](https://en.wikipedia.org/wiki/List_of_WLAN_channels).  
 
 ## MACAP
 `uint8_t* macAP;`  
@@ -119,7 +113,7 @@ Please note that the mac address will only replace the internal mac address when
 You can set a random mac address with `set macst random`.  
 
 ## CH-TIME
-`uint16_t chTime = 384;`  
+`uint16_t chTime = 200;`  
 Time for scanning one channel before going to the next in milliseconds (only if channel hopping is enabled).  
 
 ## MINDEAUTHS

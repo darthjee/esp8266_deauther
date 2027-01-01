@@ -2,4 +2,8 @@
 
 This Python script updates the manufacturer list oui.h in deauther2.0/esp8266_deauther.  
 
-The -s option is for creating a limited list of the top 1000 vendors. That is enough for most devices and it makes the list fit in 512kb.  
+`-s` alone keeps only the 1000 vendors with the most OUIs. `-s N` or `--small=N` keeps another number of vendors, where `N` is a positive integer. Only the MAC prefixes of the kept vendors are written.  
+
+Without `-s` the full list is written.  
+
+`-s` reduces the flash used by the list, but does not by itself make the firmware fit on a 512kb board.  

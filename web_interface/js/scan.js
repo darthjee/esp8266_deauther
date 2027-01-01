@@ -263,8 +263,8 @@ function add(type, id) {
 			break;
 		case 1:
 			getFile("run?cmd=add name \"" + scanJson.stations[id][0] + "\" station " + id);
-			scanJson.stations[id][2] = "device_" + nameJson.length; // name = device_
-			nameJson.push([scanJson.stations[id][0], scanJson.stations[id][3], "device_" + nameJson.length, scanJson.aps[scanJson.stations[id][5]][5], scanJson.stations[id][1], false]);
+			scanJson.stations[id][2] = scanJson.stations[id][0]; // name = MAC
+			nameJson.push([scanJson.stations[id][0], scanJson.stations[id][3], scanJson.stations[id][0], scanJson.stations[id][5] === -1 ? "" : scanJson.aps[scanJson.stations[id][5]][5], scanJson.stations[id][1], false]);
 			drawScan();
 			break;
 		case 2:

@@ -244,7 +244,7 @@ void Scan::setChannel(uint8_t ch) {
 }
 
 void Scan::nextChannel() {
-    if (accesspoints.count() > 1) {
+    if (accesspoints.count() > 0) {
         uint8_t ch = wifi_channel;
 
         do {
@@ -371,9 +371,13 @@ bool Scan::isSniffing() {
 }
 
 uint8_t Scan::getPercentage() {
-    if (!isSniffing()) return 0;
+    if (!isSniffing() || (sniffTime == 0)) return 0;
 
     return (currentTime - snifferStartTime) / (sniffTime / 100);
+}
+
+bool Scan::hasTimeLimit() {
+    return sniffTime > 0;
 }
 
 void Scan::selectAll() {

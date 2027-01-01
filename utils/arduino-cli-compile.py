@@ -5,8 +5,8 @@
 # python3 ../utils/arduino-cli-compile.py 2.5.0
 
 import subprocess
-import os
 import sys
+from pathlib import Path
 
 boards = [
     "NODEMCU",
@@ -48,27 +48,99 @@ boards = [
     "AVATAR_5W_E14_LAMP",
 ]
 
-version = sys.argv[1]
 
-folder = f"../build_{version}"
-os.system(f"mkdir {folder}")
+def run_cli(*args):
+    """Run arduino-cli with inherited output. Return the failure, or None."""
+    try:
+        result = subprocess.run(["arduino-cli", *args], check=False)
+    except OSError as error:
+        return str(error)
+
+    return f"exit {result.returncode}" if result.returncode != 0 else None
+
+
+def build(board, folder, release):
+    """Compile one board into `release`. Return the failure, or None."""
+    intermediate = folder / "esp8266_deauther.ino.bin"
+
+    failure = run_cli("cache", "clean")
+    if failure:
+        return failure
+
+    try:
+        # A leftover would be released under this board's name
+        intermediate.unlink(missing_ok=True)
+
+        failure = run_cli(
+            "compile",
+            "--fqbn", "deauther:esp8266:generic",
+            "--build-property", f"build.extra_flags=-DESP8266 -D{board}",
+            "--output-dir", str(folder))
+        if failure:
+            return failure
+
+        if not intermediate.is_file():
+            return "no binary produced"
+
+        intermediate.replace(release)
+    except OSError as error:
+        return str(error)
+
+    return None
+
+
+def remove(path):
+    """Delete a file if it is there. Return whether that succeeded."""
+    try:
+        path.unlink(missing_ok=True)
+    except OSError as error:
+        print(error, file=sys.stderr)
+        return False
+
+    return True
+
+
+if len(sys.argv) != 2:
+    print("usage: arduino-cli-compile.py <version>", file=sys.stderr)
+    sys.exit(2)
+
+version = sys.argv[1]
+folder = Path(f"../build_{version}")
+
+try:
+    folder.mkdir(parents=True, exist_ok=True)
+except OSError as error:
+    print(error, file=sys.stderr)
+    sys.exit(1)
+
+failed_boards = []
 
 for board in boards:
     print(f"Compiling {board}...", flush=True)
 
-    if os.path.exists(f"{folder}/esp8266_deauther_{version}_{board}.bin"):
+    release = folder / f"esp8266_deauther_{version}_{board}.bin"
+
+    if release.exists():
         print("Already compiled")
         continue
 
-    os.system(f"arduino-cli cache clean")
-    command = f"arduino-cli compile --fqbn deauther:esp8266:generic --build-property \"build.extra_flags=-DESP8266 -D{board}\" --output-dir {folder}"
-    process = subprocess.Popen(command, shell=True, stdout=subprocess.PIPE)
-    process.wait()
-    os.system(
-        f"mv {folder}/esp8266_deauther.ino.bin {folder}/esp8266_deauther_{version}_{board}.bin")
-    print(f"OK")
+    failure = build(board, folder, release)
 
-os.system(f"rm {folder}/esp8266_deauther.ino.elf")
-os.system(f"rm {folder}/esp8266_deauther.ino.map")
+    if failure:
+        print(f"FAILED ({failure})")
+        failed_boards.append(board)
+        continue
+
+    print("OK")
+
+# A list, so that one failed removal does not skip the other
+cleaned = [remove(folder / f"esp8266_deauther.ino.{extension}")
+           for extension in ("elf", "map")]
+
+if failed_boards:
+    print(f"Failed boards: {', '.join(failed_boards)}")
+
+if failed_boards or not all(cleaned):
+    sys.exit(1)
 
 print("Finished :)")

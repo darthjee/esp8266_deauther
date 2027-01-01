@@ -2,16 +2,18 @@
 
 **Overview:**  
 - [`help`](#help)
-- [`scan [<all/aps/stations>] [-t <time>] [-c <continue-time>] [-ch <channel>]`](#scan)
+- [`scan [<all/aps/stations/wifi>] [-t <time>] [-c <continue-time>] [-ch <channel>]`](#scan)
 - [`show [selected] [<all/aps/stations/names/ssids>]`](#show)
 - [`select [<all/aps/stations/names>] [<id>]`](#select-deselect)
 - [`deselect [<all/aps/stations/names>] [<id>]`](#select-deselect)
 - [`add ssid <ssid> [-wpa2] [-cl <clones>] [-f]`](#add-ssid)
 - [`add ssid -ap <id> [-cl <clones>] [-f]`](#add-ssid)
+- [`add ssid -s [-f]`](#add-ssid)
 - [`add name <name> [-ap <id>] [-s] [-f]`](#add-name)
 - [`add name <name> [-st <id>] [-s] [-f]`](#add-name)
 - [`add name <name> [-m <mac>] [-ch <channel>] [-b <bssid>] [-s] [-f]`](#add-name)
 - [`replace name <id> [-n <name>] [-m <mac>] [-ch <channel>] [-b <bssid>] [-s]`](#replace-name)
+- [`replace ssid <id> [-n <name>] [-wpa2]`](#replace-ssid)
 - [`set name <id> <newname>`](#set-name)
 - [`enable random <interval>`](#random)
 - [`disable random`](#random)
@@ -42,8 +44,8 @@
 - [`send deauth <apMac> <stMac> <rason> <channel>`](#send)
 - [`send beacon <mac> <ssid> <ch> [wpa2]`](#send)
 - [`send probe <mac> <ssid> <ch>`](#send)
-- [`led <r> <g> <b> [<brightness>]`](#led)
-- [`led <#rrggbb> [<brightness>]`](#led)
+- [`led <r> <g> <b>`](#led)
+- [`led <#rrggbb>`](#led)
 - [`draw`](#draw)
 - [`startap`](#startap)
 - [`stopap`](#startap)
@@ -66,8 +68,8 @@ Prints out list with all commands.
   - stations (-st)  
   - wifi (-w)  
 **Mode must be the first parameter!**
-**time** [-t] (optional, default = 15s): How long it should scan for stations (client devices) in seconds.  
-**continue** [-c] (optional): How many seconds until it should scan again.  
+**time** [-t] (optional, default = 15s): How long it should scan for stations (client devices). A plain number is milliseconds, a trailing `s` means seconds, and a trailing `m` or `min` means minutes.  
+**continue** [-c] (optional): How long until it should scan again. Same unit rule as **time**: a plain number is milliseconds, a trailing `s` means seconds, and a trailing `m` or `min` means minutes.  
 **channel** [-ch] (optional): Only scan on a specific channel, instead of going through them all automatically.  
 To scan indefinitely set the time to 0, i.e. `scan stations -t 0`.  
 The difference between mode `stations` and mode `wifi` is that `stations` will only scan on channels that are used by at least one access point.  
@@ -82,7 +84,7 @@ Prints out the scan results (access points and stations), the saved device names
   - all (-a)  
   - aps (-ap)  
   - stations (-st)  
-  - names (-b)  
+  - names (-n)  
   - ssids (-ss)  
   
 ## SELECT-DESELECT
@@ -93,44 +95,51 @@ Prints out the scan results (access points and stations), the saved device names
   - all (-a)  
   - aps (-ap)  
   - stations (-st)  
-  - names (-b)  
+  - names (-n)  
   
 **ID** (optional): ID of the AP/station/device you want to select.  
+If the given value isn't numeric, it's matched as text instead of an ID: the SSID (case-insensitive) for access points, the SSID of the connected access point (case-insensitive) for stations, or the exact saved name (case-sensitive) for names.  
 
 ## ADD-SSID
 `add ssid <ssid> [-wpa2] [-cl <clones>] [-f]`  
 Adds SSID with given parameters to list.  
 **ssid**: The SSID you want to add to the list.  
 **-wpa2** (optional, default = false): If the SSID you add should be an open or WPA2 encrypted network.  
-**clones** [-cl] (optional, default = 0): How many SSIDs you want to add with that name.  
-**force** [-f] (optional, default = false): Forces adding of ssid, even if list is full.  
+**clones** [-cl] (optional, default = 1): How many SSIDs you want to add with that name.  
+**force** [-f] (optional, default = false): Forces adding of ssid, even if the list is full: the oldest entries are removed to make room.  
 
 `add ssid -ap <id> [-cl <clones>] [-f]`  
 Copies SSID from scanned access point and adds it to the list.  
-**clones** [-cl] (optional, default = 0): How many SSIDs you want to add with that name.  
-**force** [-f] (optional, default = false): Forces adding of ssid, even if list is full.  
+**clones** [-cl] (optional, default = 1): How many SSIDs you want to add with that name.  
+**force** [-f] (optional, default = false): Forces adding of ssid, even if the list is full: the oldest entries are removed to make room.  
 
 `add ssid -s [-f]`  
 Copies SSIDs from selected access points into list.  
-**force** [-f] (optional, default = false): Forces adding of ssid, overwrites old SSIDs.  
+**force** [-f] (optional, default = false): Forces adding of ssid, even if the list is full: the oldest entries are removed to make room.  
 
 ## ADD-NAME
 `add name <name> -ap <id> [-s] [-f]`  
 `add name <name> -st <id> [-s] [-f]`  
 `add name <name> -m <mac> [-ch <channel>] [-b <bssid>] [-s] [-f]`  
 Saves device with given name and parameters.  
-**name** [-n]: Name you want to give the device (max.16 characters!).  
+**name** [-n]: Name you want to give the device (max. 17 characters!).  
 **ap** [-ap]: Access point you want to save.  
 **station** [-st]: Station you want to save.  
 **mac** [-m]: MAC address of the device.  
-**channel** [-ch] (optional, default = current channel): Channel the device is on.  
+**channel** [-ch] (optional; if omitted, defaults to the access point's/station's own channel when `-ap`/`-st` was used, otherwise the current channel): Channel the device is on.  
 **bssid** [-b] (optional, default = NULL): The MAC address of the access point its connected to.  
 **select** [-s] (optional, default = false): Select the device after adding it.  
-**force** [-f] (optional, default = false): Forces adding name, even if list is full.  
+**force** [-f] (optional, default = false): Forces adding name, even if list is full. If the list is full, the saved name with the lowest MAC address is removed first to make room.  
 
 ## REPLACE NAME
 `replace name <id> [-n <name>] [-m <mac>] [-ch <channel>] [-b <bssid>] [-s]`  
 Removes name with given ID and creates a new one with the given parameters.  
+
+## REPLACE SSID
+`replace ssid <id> [-n <name>] [-wpa2]`  
+Replaces the SSID with the given ID, keeping any parameter not given.  
+**name** [-n] (optional, default = current name): New name for the SSID.  
+**wpa2** (optional, default = false): Whether the new SSID should be WPA2 encrypted. Not passing it resets the SSID to open, even if it was WPA2 before.  
 
 ## SET-NAME
 `set name <id> <newname>`  
@@ -154,7 +163,8 @@ Loads/saves the ssid list, device name list and settings.
   - ssids (-ss)
   - names (-n)
   - settings
-**File** (optional): Where to load/save the file. It will use the default file name when the parameter isn't set.  
+**File** (optional, `ssids` and `names` only): Where to load/save the list. It will use the default file name when the parameter isn't set.  
+`settings` and `all` don't accept a file: passing one prints `ERROR: Unsupported file parameter` and nothing is loaded or saved.  
 
 ## REMOVE
 `remove <ap/station/name/ssid> <id>`  
@@ -255,9 +265,8 @@ Prints out a HUGE spacechick.
 Performs a hard reset (just like connecting the RST pin to GND).  
 
 ## RUN
-`run <file> [-c <continue-time>]`  
+`run <file>`  
 Executes script with given filepath.  
-**continue** [-c] (optional, min=1s, default time is 10s): How many seconds until it should run the script again.  
 Please don't use this command within a script! It won't work but it might lead to errors or unexpected behaviour.  
 
 ## WRITE
@@ -272,9 +281,8 @@ Shows version number, copyright info, and link to GitHub.
 
 ## COMMENT
 `// <comments>`  
-Commands that begin with `#` will be printed out as they are and not be tried to execute.  
-There **must** be a space between the hash sign and the comments.  
-The hash sign also **has** to be at the beginning of the command!  
+A line whose first word is `//` is a comment: it is printed out as it is and not tried to execute.  
+(The echoed `#` prefix you see when `serialEcho` is on belongs to every other command, not to comments.)  
 
 ## SEND
 `send deauth <AP-MAC> <ST-MAC> <reason> <channel>`  
@@ -309,7 +317,7 @@ But you can also specify the delay time in seconds directly:
 Draws packet monitor graph.  
 Will only work if you run a wifi scan first, i.e. `scan wifi -t 65s -ch 1`.  
 - **height** (optional, default = 25): Height of the graph in characters.  
-- **width** (optional, default = 2): Width in characters per bar in graph.  
+- **width** (optional, default = 2): Width in characters per bar in graph, from 1 to 10. Values outside that range are clamped to it.  
 
 ## STARTAP
 `startap [-p <path][-s <ssid>] [-pswd <password>] [-ch <channel>] [-h] [-cp]`  

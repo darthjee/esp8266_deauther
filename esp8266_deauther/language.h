@@ -174,8 +174,8 @@ const char CLI_HELP_NAME_C[] PROGMEM = "add name <name> [-m <mac>] [-ch <channel
 const char CLI_HELP_SET_NAME[] PROGMEM = "set name <id> <newname>";
 const char CLI_HELP_ENABLE_RANDOM[] PROGMEM = "enable random <interval>";
 const char CLI_HELP_DISABLE_RANDOM[] PROGMEM = "disable random";
-const char CLI_HELP_LOAD[] PROGMEM = "load [<all/ssids/names/settings>] [<file>]";
-const char CLI_HELP_SAVE[] PROGMEM = "save [<all/ssids/names/settings>] [<file>]";
+const char CLI_HELP_LOAD[] PROGMEM = "load [<all/ssids/names/settings>] [<file: ssids/names only>]";
+const char CLI_HELP_SAVE[] PROGMEM = "save [<all/ssids/names/settings>] [<file: ssids/names only>]";
 const char CLI_HELP_REMOVE_A[] PROGMEM = "remove <ap/station/name/ssid> <id>";
 const char CLI_HELP_REMOVE_B[] PROGMEM = "remove <ap/station/names/ssids> [all]";
 const char CLI_HELP_ATTACK[] PROGMEM = "attack [beacon] [deauth] [deauthall] [probe] [nooutput] [-t <timeout>]";
@@ -212,6 +212,8 @@ const char CLI_SERIAL_ENABLED[] PROGMEM = "Serial interface enabled";
 const char CLI_SERIAL_DISABLED[] PROGMEM = "Serial interface disabled";
 const char CLI_ERROR[] PROGMEM = "ERROR: ";
 const char CLI_ERROR_PARAMETER[] PROGMEM = "Error Invalid parameter \"";
+const char CLI_ERROR_FILE_PARAMETER_A[] PROGMEM = "Unsupported file parameter \"";
+const char CLI_ERROR_FILE_PARAMETER_B[] PROGMEM = "\", only ssids and names accept a file";
 const char CLI_STOPPED_SCRIPT[] PROGMEM = "Cleared CLI command queue";
 const char CLI_CONTINUOUSLY[] PROGMEM = "continuously";
 const char CLI_EXECUTING[] PROGMEM = "Executing ";
@@ -339,6 +341,7 @@ const char DSP_STS[] PROGMEM = "STs";
 const char DSP_PKTS[] PROGMEM = "Pkts";
 const char DSP_S[] PROGMEM = "/s";
 const char DSP_SCAN_DONE[] PROGMEM = "Done";
+const char DSP_NO_LIMIT[] PROGMEM  = "No limit";
 
 // ALL MENUS
 const char D_BACK[] PROGMEM = "[BACK]";
@@ -366,6 +369,9 @@ const char D_ATTACK[] PROGMEM = "ATTACK";
 const char D_PACKET_MONITOR[] PROGMEM = "PACKET MONITOR";
 const char D_CLOCK[] PROGMEM = "CLOCK";
 const char D_CLOCK_DISPLAY[] PROGMEM = "CLOCK DISPLAY";
+const char D_CRYPTIC_CLOCK[] PROGMEM = "CRYPTIC CLOCK";
+const char D_PREDATOR_CLOCK[] PROGMEM = "PREDATOR CLOCK";
+const char D_RANDOM_CLOCK[] PROGMEM = "RANDOM CLOCK";
 const char D_CLOCK_SET[] PROGMEM = "SET CLOCK";
 
 // SCAN MENU

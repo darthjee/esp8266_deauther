@@ -8,6 +8,7 @@
 #include "SSIDs.h"
 #include "Scan.h"
 #include "Attack.h"
+#include "Clock.h"
 
 // ===== adjustable ===== //
 #if defined(SSD1306_I2C)
@@ -29,6 +30,8 @@
 #endif // ifdef RTC_DS3231
 
 #include "src/SimpleButton/SimpleButton.h"
+
+#define DEBUG_DISPLAY true
 
 using namespace simplebutton;
 
@@ -82,7 +85,7 @@ enum class DISPLAY_MODE { OFF,
 
 class DisplayUI {
     public:
-        DISPLAY_MODE mode = DISPLAY_MODE::MENU;
+        Clock clockApp;
         bool highlightLED = false;
 
         Button* up   = NULL;
@@ -118,6 +121,9 @@ class DisplayUI {
         void drawString(int x, int y, String str);
         void drawString(int row, String str);
         void drawLine(int x1, int y1, int x2, int y2);
+
+        void setMode(DISPLAY_MODE newMode);
+        DISPLAY_MODE getMode();
         // ====================== //
 
         DisplayUI();
@@ -132,7 +138,11 @@ class DisplayUI {
         void on();
         void off();
 
+        // Sets the time, carrying and borrowing between seconds, minutes and hours
+        void setTime(int h, int m, int s);
+
     private:
+        DISPLAY_MODE mode = DISPLAY_MODE::MENU;
         int16_t selectedID    = 0; // i.e. access point ID to draw the apMenu
         uint8_t scrollCounter = 0; // for horizontal scrolling
 
@@ -196,13 +206,18 @@ class DisplayUI {
 
         // fake clock
         void drawClock();
-        void setTime(int h, int m, int s);
 
         int clockHour   = 6;
         int clockMinute = 0;
         int clockSecond = 0;
 
         uint32_t clockTime = 0;
+
+        void setClockMode(CLOCK_MODE mode);
+
+#ifdef DEBUG_DISPLAY
+        void showDebugMessage(String message);
+#endif
 
 #ifdef RTC_DS3231
         DS3231 clock;

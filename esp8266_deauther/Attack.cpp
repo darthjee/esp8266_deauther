@@ -72,6 +72,8 @@ void Attack::stop() {
         deauth.active        = false;
         beacon.active        = false;
         probe.active         = false;
+        accesspoints.sort();
+        stations.sort();
         prntln(A_STOP);
     }
 }
