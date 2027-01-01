@@ -113,8 +113,6 @@ TEST_F(CliAttackTest, StartsTheGivenAttacks) {
 }
 
 TEST_F(CliAttackTest, ChangesTheAttacksWhileRunning) {
-  GTEST_SKIP() << "Known bug #153";
-
   run("attack -d");
   run("attack -b");
   EXPECT_EQ(activeModes(), "beacon ");
