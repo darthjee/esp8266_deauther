@@ -264,7 +264,7 @@ void DisplayUI::setup() {
             }, [this, i]() {
                 ssids.remove(i);
                 changeMenu(&ssidListMenu);
-                ssidListMenu.selected = i;
+                ssidListMenu.selected = i + 3;
             });
         }
 

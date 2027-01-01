@@ -571,8 +571,6 @@ TEST_F(DisplayMenuTest, HoldingAnSsidRemovesIt) {
 }
 
 TEST_F(DisplayMenuTest, CursorStaysInPlaceAfterHoldingAnSsidToRemoveIt) {
-  GTEST_SKIP() << "Known bug #163";
-
   ssids.add("delta", true, 1, false);
   ssids.add("epsilon", true, 1, false);
   openList("SSIDs ");
@@ -580,6 +578,36 @@ TEST_F(DisplayMenuTest, CursorStaysInPlaceAfterHoldingAnSsidToRemoveIt) {
   holdOn("delta");
 
   EXPECT_EQ("epsilon", cursor());
+}
+
+TEST_F(DisplayMenuTest, CursorStaysInPlaceAfterHoldingAMiddleSsidToRemoveIt) {
+  ssids.add("delta", true, 1, false);
+  ssids.add("epsilon", true, 1, false);
+  ssids.add("zeta", true, 1, false);
+  openList("SSIDs ");
+
+  holdOn("epsilon");
+
+  EXPECT_EQ("zeta", cursor());
+}
+
+TEST_F(DisplayMenuTest, CursorMovesToRemoveAllAfterHoldingTheLastSsidToRemoveIt) {
+  ssids.add("delta", true, 1, false);
+  ssids.add("epsilon", true, 1, false);
+  openList("SSIDs ");
+
+  holdOn("epsilon");
+
+  EXPECT_EQ("REMOVE ALL", cursor());
+}
+
+TEST_F(DisplayMenuTest, CursorMovesToRemoveAllAfterHoldingTheOnlySsidToRemoveIt) {
+  ssids.add("delta", true, 1, false);
+  openList("SSIDs ");
+
+  holdOn("delta");
+
+  EXPECT_EQ("REMOVE ALL", cursor());
 }
 
 // ===== attack menu ===== //
