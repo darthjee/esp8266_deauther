@@ -568,8 +568,6 @@ TEST_F(ScanTest, SaveEscapesQuotesAndBackslashesOfAccesspoints) {
 }
 
 TEST_F(ScanTest, SaveEscapesTheNameOfAStation) {
-  GTEST_SKIP() << "Known bug #150";
-
   const uint8_t ap = addAccesspoint("one", 1, 1);
   addStation(10, ap, 1);
   names.add(macText(10), "my \"phone\"", String(), 1, false, false);
