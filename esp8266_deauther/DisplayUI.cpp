@@ -309,7 +309,11 @@ void DisplayUI::setup() {
         addMenuNode(&apMenu, D_REMOVE, [this]() { // REMOVE
             accesspoints.remove(selectedID);
             apListMenu.list->remove(apListMenu.selected);
-            goBack();
+            if (accesspoints.count() == 0) {
+                changeMenu(&showMenu);
+            } else {
+                goBack();
+            }
         });
     });
 
@@ -356,7 +360,11 @@ void DisplayUI::setup() {
         addMenuNode(&stationMenu, D_REMOVE, [this]() { // REMOVE
             stations.remove(selectedID);
             stationListMenu.list->remove(stationListMenu.selected);
-            goBack();
+            if (stations.count() == 0) {
+                changeMenu(&showMenu);
+            } else {
+                goBack();
+            }
         });
     });
 
@@ -388,7 +396,11 @@ void DisplayUI::setup() {
         addMenuNode(&nameMenu, D_REMOVE, [this]() { // REMOVE
             names.remove(selectedID);
             nameListMenu.list->remove(nameListMenu.selected);
-            goBack();
+            if (names.count() == 0) {
+                changeMenu(&showMenu);
+            } else {
+                goBack();
+            }
         });
     });
 
