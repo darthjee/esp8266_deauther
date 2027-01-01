@@ -270,8 +270,6 @@ TEST_F(DisplayMenuTest, RemovingAnAccessPointGoesBackToTheList) {
 }
 
 TEST_F(DisplayMenuTest, RemovingTheLastAccessPointLeavesItsMenu) {
-  GTEST_SKIP() << "Known bug #162";
-
   addAccesspoint("alpha", 1, 6);
   openList("APs ");
   holdOn(" alpha");
@@ -383,9 +381,6 @@ TEST_F(DisplayMenuTest, RemovingAStationGoesBackToTheList) {
 }
 
 TEST_F(DisplayMenuTest, RemovingTheLastStationLeavesItsMenu) {
-  // Run as written, the next frame dereferences a null pointer.
-  GTEST_SKIP() << "Known bug #162";
-
   addTargets();
   openList("Stations ");
   holdOn(" :cc");
@@ -471,8 +466,6 @@ TEST_F(DisplayMenuTest, RemovingANameGoesBackToTheList) {
 }
 
 TEST_F(DisplayMenuTest, RemovingTheLastNameLeavesItsMenu) {
-  GTEST_SKIP() << "Known bug #162";
-
   addTargets();
   openList("Names ");
   holdOn(" gamma");
