@@ -359,8 +359,6 @@ TEST_F(CliApTest, ReportsAnUnknownParameterAndStillStarts) {
 }
 
 TEST_F(CliApTest, NamesTheInvalidParameter) {
-  GTEST_SKIP() << "Known bug #155";
-
   EXPECT_TRUE(Contains(run("startap -h bogus"), "Error Invalid parameter \"bogus\""));
 }
 

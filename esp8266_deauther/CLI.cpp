@@ -1277,7 +1277,7 @@ void CLI::runCommand(String input) {
             } else if (eqlsCMD(i, CLI_CAPTIVEPORTAL)) {
                 captivePortal = true;
             } else {
-                parameterError(list->get(1));
+                parameterError(list->get(i));
             }
         }
 
