@@ -423,7 +423,7 @@ namespace wifi {
         // use it to load content from SPIFFS
         server.onNotFound([]() {
             if (!handleFileRead(server.uri())) {
-                if (settings::getWebSettings().captive_portal) sendProgmem(indexhtml, sizeof(indexhtml), W_HTML);
+                if (ap_settings.captive_portal) sendProgmem(indexhtml, sizeof(indexhtml), W_HTML);
                 else server.send(404, str(W_TXT), str(W_FILE_NOT_FOUND));
             }
         });

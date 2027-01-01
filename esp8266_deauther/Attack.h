@@ -77,6 +77,8 @@ class Attack {
 
         void updateCounter();
 
+        void _startWithoutStop();
+
         bool running = false;
         bool output  = true;
 
