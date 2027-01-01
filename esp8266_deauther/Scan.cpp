@@ -320,7 +320,7 @@ void Scan::save(bool force) {
         buf += String(OPEN_BRACKET) + String(DOUBLEQUOTES) + stations.getMacStr(i) + String(DOUBLEQUOTES) +
                String(COMMA);                                                                          // ["00:11:22:00:11:22",
         buf += String(stations.getCh(i)) + String(COMMA);                                              // 1,
-        buf += String(DOUBLEQUOTES) + stations.getNameStr(i) + String(DOUBLEQUOTES) + String(COMMA);   // "name",
+        buf += String(DOUBLEQUOTES) + escape(stations.getNameStr(i)) + String(DOUBLEQUOTES) + String(COMMA);   // "name",
         buf += String(DOUBLEQUOTES) + stations.getVendorStr(i) + String(DOUBLEQUOTES) + String(COMMA); // "vendor",
         buf += String(*stations.getPkts(i)) + String(COMMA);                                           // 123,
         buf += String(stations.getAP(i)) + String(COMMA);                                              // 0,
