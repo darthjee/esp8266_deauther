@@ -196,6 +196,7 @@ class DisplayUI {
         // menu functions
         void changeMenu(Menu* menu);
         void goBack();
+        void goBackOrShowMenu(int remainingCount);
         void createMenu(Menu* menu, Menu* parent, std::function<void()>build);
 
         void addMenuNode(Menu* menu, std::function<String()>getStr, std::function<void()>click, std::function<void()>hold);
