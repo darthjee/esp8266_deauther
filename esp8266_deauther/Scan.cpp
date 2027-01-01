@@ -59,6 +59,14 @@ void Scan::start(uint8_t mode) {
 
 void Scan::start(uint8_t mode, uint32_t time, uint8_t nextmode, uint32_t continueTime, bool channelHop,
                  uint8_t channel) {
+    // Validate mode before making any state changes
+    if ((mode != SCAN_MODE_OFF) && (mode != SCAN_MODE_APS) && (mode != SCAN_MODE_STATIONS) &&
+        (mode != SCAN_MODE_ALL) && (mode != SCAN_MODE_SNIFFER)) {
+        prnt(SC_ERROR_MODE);
+        prntln(mode);
+        return;
+    }
+
     if (mode != SCAN_MODE_OFF) stop();
 
     setWifiChannel(channel, true);
@@ -140,13 +148,6 @@ void Scan::start(uint8_t mode, uint32_t time, uint8_t nextmode, uint32_t continu
             prnt(int(continueTime / 1000));
             prntln(SC_CONTINUE);
         }
-    }
-
-    /* ERROR */
-    else {
-        prnt(SC_ERROR_MODE);
-        prntln(mode);
-        return;
     }
 }
 

@@ -233,8 +233,6 @@ TEST_F(ScanTest, StartingAnotherModeStopsTheRunningOne) {
 }
 
 TEST_F(ScanTest, AnUnknownModeLeavesTheScanOff) {
-  GTEST_SKIP() << "Known bug #149";
-
   s.start(99);
 
   EXPECT_FALSE(s.isScanning());
