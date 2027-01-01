@@ -264,7 +264,7 @@ void DisplayUI::setup() {
             }, [this, i]() {
                 ssids.remove(i);
                 changeMenu(&ssidListMenu);
-                ssidListMenu.selected = i;
+                ssidListMenu.selected = i + 3;
             });
         }
 
@@ -309,7 +309,7 @@ void DisplayUI::setup() {
         addMenuNode(&apMenu, D_REMOVE, [this]() { // REMOVE
             accesspoints.remove(selectedID);
             apListMenu.list->remove(apListMenu.selected);
-            goBack();
+            goBackOrShowMenu(accesspoints.count());
         });
     });
 
@@ -356,7 +356,7 @@ void DisplayUI::setup() {
         addMenuNode(&stationMenu, D_REMOVE, [this]() { // REMOVE
             stations.remove(selectedID);
             stationListMenu.list->remove(stationListMenu.selected);
-            goBack();
+            goBackOrShowMenu(stations.count());
         });
     });
 
@@ -388,7 +388,7 @@ void DisplayUI::setup() {
         addMenuNode(&nameMenu, D_REMOVE, [this]() { // REMOVE
             names.remove(selectedID);
             nameListMenu.list->remove(nameListMenu.selected);
-            goBack();
+            goBackOrShowMenu(names.count());
         });
     });
 
@@ -900,6 +900,14 @@ void DisplayUI::changeMenu(Menu* menu) {
 
 void DisplayUI::goBack() {
     if (currentMenu->parentMenu) changeMenu(currentMenu->parentMenu);
+}
+
+void DisplayUI::goBackOrShowMenu(int remainingCount) {
+    if (remainingCount > 0) {
+        goBack();
+    } else {
+        changeMenu(&showMenu);
+    }
 }
 
 void DisplayUI::createMenu(Menu* menu, Menu* parent, std::function<void()>build) {

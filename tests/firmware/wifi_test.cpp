@@ -648,8 +648,6 @@ TEST_F(WifiTest, TheCaptivePortalAnswersUnknownPathsWithTheIndex) {
 }
 
 TEST_F(WifiTest, StartNewApCanEnableTheCaptivePortal) {
-  GTEST_SKIP() << "Known bug #151";
-
   wifi::startNewAP("/web", "fake net", "password123", 1, false, true);
 
   EXPECT_EQ(request("/nothing").code, 200);

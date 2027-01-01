@@ -311,8 +311,6 @@ TEST_F(DisplayScreenTest, ButtonTestShowsUpAndDown) {
 }
 
 TEST_F(DisplayScreenTest, ButtonTestLabelsAAndB) {
-  GTEST_SKIP() << "Known bug #165";
-
   ui->setMode(DISPLAY_MODE::BUTTON_TEST);
 
   pins::setLevel(BUTTON_A, LOW);
