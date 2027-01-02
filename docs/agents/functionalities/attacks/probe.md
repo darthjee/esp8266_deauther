@@ -29,7 +29,7 @@ Attack page, `Probe` row, its own `START`/`STOP` button. It can be combined with
 ## How it works
 
 - The per-second packet budget is the SSID count × [`probesPerSSID`](../../../../settings.md#probesperssid).
-- `probeUpdate()` cycles through the SSID list calling `sendProbe()`, one entry per call. With [`beaconChannel`](../../../../settings.md#beacon-channel) enabled, each probe is sent on the SSID's position in the list modulo 11, instead of the device's current channel.
+- `probeUpdate()` cycles through the SSID list calling `sendProbe()`, one entry per call. With [`beaconChannel`](../../../../settings.md#beacon-channel) enabled, each probe is sent on channels 1 through 11 according to the SSID's position in the list, wrapping back to channel 1 after channel 11, instead of the device's current channel.
 
 ## Related files and settings
 

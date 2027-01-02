@@ -471,8 +471,6 @@ TEST_F(AttackTest, AttackAllChannelsChangesTheChannelPerSsid) {
 }
 
 TEST_F(AttackTest, AttackAllChannelsUsesTheChannelsOneToEleven) {
-  GTEST_SKIP() << "Known bug #147";
-
   Attack attack;
 
   changeAttackSettings([](attack_settings_t& a) { a.attack_all_ch = true; });
@@ -484,7 +482,12 @@ TEST_F(AttackTest, AttackAllChannelsUsesTheChannelsOneToEleven) {
   }
 
   std::set<uint8_t> channels;
-  for (const fake::Frame& frame : fake::radio.frames) channels.insert(frame.channel);
+  for (const fake::Frame& frame : fake::radio.frames) {
+    channels.insert(frame.channel);
+    if (frame.bytes[0] == BEACON_FRAME) {
+      EXPECT_EQ(frame.bytes[38 + frame.bytes[37] + 12], frame.channel);
+    }
+  }
   EXPECT_EQ(channels, std::set<uint8_t>({ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }));
 }
 

@@ -29,7 +29,7 @@ Attack page, `Beacon` row, its own `START`/`STOP` button. It can be combined wit
 ## How it works
 
 - The per-second packet budget is the SSID count, multiplied by 10 when [`beaconInterval`](../../../../settings.md#beacon-interval) is at its default 100 ms interval (versus a ×1 budget at the 1 s interval) — sending faster at the shorter interval to still cover every SSID within a second.
-- `beaconUpdate()` cycles through the SSID list calling `sendBeacon()`, one entry per call; a random source MAC address is regenerated every second. With [`beaconChannel`](../../../../settings.md#beacon-channel) enabled, each beacon is sent on the SSID's position in the list modulo 11, instead of the device's current channel.
+- `beaconUpdate()` cycles through the SSID list calling `sendBeacon()`, one entry per call; a random source MAC address is regenerated every second. With [`beaconChannel`](../../../../settings.md#beacon-channel) enabled, each beacon is sent on channels 1 through 11 according to the SSID's position in the list, wrapping back to channel 1 after channel 11, instead of the device's current channel.
 
 ## Related files and settings
 
