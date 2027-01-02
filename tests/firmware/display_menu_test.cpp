@@ -270,8 +270,6 @@ TEST_F(DisplayMenuTest, RemovingAnAccessPointGoesBackToTheList) {
 }
 
 TEST_F(DisplayMenuTest, RemovingTheLastAccessPointLeavesItsMenu) {
-  GTEST_SKIP() << "Known bug #162";
-
   addAccesspoint("alpha", 1, 6);
   openList("APs ");
   holdOn(" alpha");
@@ -383,9 +381,6 @@ TEST_F(DisplayMenuTest, RemovingAStationGoesBackToTheList) {
 }
 
 TEST_F(DisplayMenuTest, RemovingTheLastStationLeavesItsMenu) {
-  // Run as written, the next frame dereferences a null pointer.
-  GTEST_SKIP() << "Known bug #162";
-
   addTargets();
   openList("Stations ");
   holdOn(" :cc");
@@ -471,8 +466,6 @@ TEST_F(DisplayMenuTest, RemovingANameGoesBackToTheList) {
 }
 
 TEST_F(DisplayMenuTest, RemovingTheLastNameLeavesItsMenu) {
-  GTEST_SKIP() << "Known bug #162";
-
   addTargets();
   openList("Names ");
   holdOn(" gamma");
@@ -578,8 +571,6 @@ TEST_F(DisplayMenuTest, HoldingAnSsidRemovesIt) {
 }
 
 TEST_F(DisplayMenuTest, CursorStaysInPlaceAfterHoldingAnSsidToRemoveIt) {
-  GTEST_SKIP() << "Known bug #163";
-
   ssids.add("delta", true, 1, false);
   ssids.add("epsilon", true, 1, false);
   openList("SSIDs ");
@@ -587,6 +578,36 @@ TEST_F(DisplayMenuTest, CursorStaysInPlaceAfterHoldingAnSsidToRemoveIt) {
   holdOn("delta");
 
   EXPECT_EQ("epsilon", cursor());
+}
+
+TEST_F(DisplayMenuTest, CursorStaysInPlaceAfterHoldingAMiddleSsidToRemoveIt) {
+  ssids.add("delta", true, 1, false);
+  ssids.add("epsilon", true, 1, false);
+  ssids.add("zeta", true, 1, false);
+  openList("SSIDs ");
+
+  holdOn("epsilon");
+
+  EXPECT_EQ("zeta", cursor());
+}
+
+TEST_F(DisplayMenuTest, CursorMovesToRemoveAllAfterHoldingTheLastSsidToRemoveIt) {
+  ssids.add("delta", true, 1, false);
+  ssids.add("epsilon", true, 1, false);
+  openList("SSIDs ");
+
+  holdOn("epsilon");
+
+  EXPECT_EQ("REMOVE ALL", cursor());
+}
+
+TEST_F(DisplayMenuTest, CursorMovesToRemoveAllAfterHoldingTheOnlySsidToRemoveIt) {
+  ssids.add("delta", true, 1, false);
+  openList("SSIDs ");
+
+  holdOn("delta");
+
+  EXPECT_EQ("REMOVE ALL", cursor());
 }
 
 // ===== attack menu ===== //

@@ -24,6 +24,10 @@ Attack::Attack() {
 
 void Attack::start() {
     stop();
+    _startWithoutStop();
+}
+
+void Attack::_startWithoutStop() {
     prntln(A_START);
     attackTime      = currentTime;
     attackStartTime = currentTime;
@@ -33,6 +37,10 @@ void Attack::start() {
 }
 
 void Attack::start(bool beacon, bool deauth, bool deauthAll, bool probe, bool output, uint32_t timeout) {
+    // Stop and reset any currently running attack first
+    stop();
+
+    // Apply new command modes and options
     Attack::beacon.active = beacon;
     Attack::deauth.active = deauth || deauthAll;
     Attack::deauthAll     = deauthAll;
@@ -43,13 +51,13 @@ void Attack::start(bool beacon, bool deauth, bool deauthAll, bool probe, bool ou
 
     // if (((beacon || probe) && ssids.count() > 0) || (deauthAll && scan.countAll() > 0) || (deauth &&
     // scan.countSelected() > 0)){
+    // Start the newly selected modes, or report error if no valid mode
     if (beacon || probe || deauthAll || deauth) {
-        start();
+        _startWithoutStop();
     } else {
         prntln(A_NO_MODE_ERROR);
         accesspoints.sort();
         stations.sort();
-        stop();
     }
 }
 

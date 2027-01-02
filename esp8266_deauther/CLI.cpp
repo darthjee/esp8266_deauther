@@ -1075,8 +1075,8 @@ void CLI::runCommand(String input) {
     else if (eqlsCMD(0, CLI_SEND) && (list->size() == 6) && eqlsCMD(1, CLI_DEAUTH)) {
         uint8_t apMac[6] = { 0 };
         uint8_t stMac[6] = { 0 };
-        strToMac(list->get(2), apMac);
-        strToMac(list->get(3), stMac);
+        if (!strToMac(list->get(2), apMac)) return;
+        if (!strToMac(list->get(3), stMac)) return;
         uint8_t reason  = list->get(4).toInt();
         uint8_t channel = list->get(5).toInt();
         prnt(CLI_DEAUTHING);
@@ -1089,7 +1089,7 @@ void CLI::runCommand(String input) {
     // send beacon <mac> <ssid> <ch> [wpa2]
     else if (eqlsCMD(0, CLI_SEND) && (list->size() >= 5) && eqlsCMD(1, CLI_BEACON)) {
         uint8_t mac[6] = { 0 };
-        strToMac(list->get(2), mac);
+        if (!strToMac(list->get(2), mac)) return;
         uint8_t channel = list->get(4).toInt();
         String  ssid    = list->get(3);
 
@@ -1103,7 +1103,7 @@ void CLI::runCommand(String input) {
     // send probe <mac> <ssid> <ch>
     else if (eqlsCMD(0, CLI_SEND) && (list->size() == 5) && eqlsCMD(1, CLI_PROBE)) {
         uint8_t mac[6] = { 0 };
-        strToMac(list->get(2), mac);
+        if (!strToMac(list->get(2), mac)) return;
         uint8_t channel = list->get(4).toInt();
         String  ssid    = list->get(3);
 
@@ -1277,7 +1277,7 @@ void CLI::runCommand(String input) {
             } else if (eqlsCMD(i, CLI_CAPTIVEPORTAL)) {
                 captivePortal = true;
             } else {
-                parameterError(list->get(1));
+                parameterError(list->get(i));
             }
         }
 
